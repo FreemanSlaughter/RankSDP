@@ -1,0 +1,1238 @@
+\documentclass[runningheads]{llncs}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{placeins}
+\makeatletter
+\@ifclassloaded{llncs}{}{%
+  \usepackage{amsthm}
+  \newtheorem{theorem}{Theorem}\newtheorem{lemma}[theorem]{Lemma}
+  \newtheorem{proposition}[theorem]{Proposition}\newtheorem{corollary}[theorem]{Corollary}
+  \theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+  \theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+  \newcommand{\institute}[1]{\gdef\@inst{#1}}\newcommand{\email}[1]{\texttt{#1}}
+  \newcommand{\titlerunning}[1]{}\newcommand{\authorrunning}[1]{}
+  \newcommand{\keywords}[1]{\par\medskip\noindent\textit{Keywords:} {\def\and{\unskip\ $\cdot$\ }#1}}
+}
+\makeatother
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\rk}{\operatorname{rk}_q}
+\newcommand{\GL}{\operatorname{GL}}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\Law}{\mathcal{L}}
+\newcommand{\Unif}{\operatorname{Unif}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\Row}{\operatorname{row}}
+\newcommand{\Col}{\operatorname{col}}
+\newcommand{\Sph}{\mathcal{S}}
+\newcommand{\Ball}{\mathcal{B}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\gauss}[2]{\genfrac{[}{]}{0pt}{}{#1}{#2}_q}
+
+\begin{document}
+\title{Search-to-Decision for Low-Dimensional Extension-Field Rank Codes}
+\titlerunning{Search-to-Decision for Low-Dimensional Rank Codes}
+\author{Freeman J. V. Slaughter}
+\authorrunning{F. J. V. Slaughter}
+\institute{University of South Florida\\\email{fslaughter@usf.edu}}
+\maketitle
+
+\begin{abstract}
+We give a family of source-averaged search-to-decision reductions for rank decoding over an extension field while keeping the public generator unchanged.
+Let $K = \F_{q^m}$, let $G \in K^{k \times n}$ be uniformly distributed among full-row-rank generators, and let $y = sG + e$, where $s$ is uniform in $K^k$ and $e$ is independently uniform of rank $n - \ell$.
+For fixed $q$, polynomially bounded $m \geq n$, and $1 \leq k < \ell < n$ with $k\ell = O(\log(n))$, a polynomial-time planted-versus-uniform distinguisher with inverse-polynomial advantage yields polynomial-time relation search and planted-message search with inverse-polynomial success.
+This includes every fixed dimension at logarithmic rank deficit, and dimensions $k = O(\sqrt{\log(n)})$ when $\ell = k + 1$.
+An explicit finite theorem also applies to every fixed MRD code, including Gabidulin codes, under a sufficient extension-gap condition.
+The proof uses a $k$-vector Fourier profile, subspace M\"obius inversion, and a finite interpolation inverse for a subspace-growth Markov chain.
+Keeping hidden support spaces as analytical labels removes accumulated rank-growth errors.
+The resulting losses are $q^{O(k\ell)}\operatorname{poly}(m,n,1/\varepsilon)$, with an explicit bound on the verified output list.
+For $m = (k + 2)n$ and $r = n - k - 1$, exponentially small planted ambiguity gives search/decision equivalence for random codes and for every fixed MRD code in the stated regime.
+The result supplies an average-case reduction and does not establish worst-case-to-average-case hardness.
+\keywords{Rank syndrome decoding \and Search-to-decision \and Extension-field codes \and Gabidulin codes \and Fourier analysis}
+\end{abstract}
+
+\section{Introduction}
+
+Rank decoding over $K = \F_{q^m}$ has two different linear structures.
+The code is linear over $K$, whereas the error rank and its kernel are defined over $\F_q$.
+If $y = sG + e$ and a base-field column $b$ belongs to $\ker(e)$, then $yb = s(Gb)$.
+Recovering $k$ such columns with an invertible image under $G$ determines the message $s \in K^k$.
+The difficulty is to extract independent equations while retaining the source distribution needed by a decision oracle.
+
+We extract all $k$ equations simultaneously.
+A Fourier profile on $k$ base-field masking directions contains coefficients indexed by ordered kernel tuples.
+Subspace M\"obius inversion removes every tuple of rank less than $k$.
+The resulting acceptance filter is
+\begin{equation}
+ P_k(z) = \prod_{i = 0}^{k - 1}(1 - q^i z).
+ \label{eq:filter-intro}
+\end{equation}
+Its dimension-one and dimension-two instances are $1 - z$ and $1 - (q + 1)z + qz^2$.
+The same identity governs the preceding low-dimensional notes~\cite{SlaughterOne,SlaughterTwo} and every higher dimension.
+
+Two further steps make this a coherent family of reductions.
+First, we replace the uniform rank-sphere error, once, by a uniform vector in the extension-field span of its hidden row space.
+We retain that space as a label even if the replacement has smaller actual rank.
+Conditional on the sampled mask rows, the ideal error is exactly uniform in the span of the enlarged label, and every annihilator of that label still annihilates the original error.
+Second, the label codimension follows a finite Markov chain with known eigenvalues.
+Interpolating $1/P_k$ on its transient spectrum gives an exact finite inverse.
+This avoids an advantage-dependent truncation and yields losses exponential in $k\ell$.
+
+Every distinguisher query uses the original generator $G$.
+The proof neither guesses a scalar in the exponentially large field $K$ nor perturbs the base-field expansion of the generator independently.
+This addresses a different ensemble from generic base-field MinRank reductions~\cite{CMV25,DGNR26}.
+All arguments average over the specified source error and uniform message.
+The decision oracle may behave arbitrarily on intermediate received words.
+
+Gaborit's deterministic NP-completeness theorem for dimension-one Gabidulin decoding~\cite{Gaborit26} motivates examining low-dimensional rank codes.
+It concerns worst-case instances.
+The present reduction does not map those instances to the uniform source used here.
+
+\section{Model and main consequences}
+\label{sec:model}
+
+Fix a prime power $q$, a field $K = \F_{q^m}$, and an $\F_q$-basis of $K$.
+Identify $x \in K^n$ with an $m \times n$ matrix over $\F_q$, and write $\rk(x)$ for its rank.
+Let $\Sph_r^{m,n}$ and $\Ball_r^{m,n}$ denote the rank-exactly-$r$ sphere and rank-at-most-$r$ ball.
+All kernels and row-space labels below are over $\F_q$ unless another field is indicated.
+Assume
+\begin{equation}
+ 1 \leq k < \ell < n \leq m,\quad r = n - \ell,\quad Q = q^m.
+ \label{eq:parameters}
+\end{equation}
+The planted experiment samples independently and uniformly
+\begin{equation}
+ G \in \{A \in K^{k \times n} \mid \operatorname{rank}_K(A) = k\},
+ \quad s \in K^k,\quad e \in \Sph_r^{m,n},
+ \label{eq:source}
+\end{equation}
+and publishes $(G,y) = (G,sG + e)$.
+The null experiment publishes the same generator distribution and an independent uniform $u \in K^n$.
+A decision oracle $D$ is a total randomized bit-valued algorithm using fresh randomness on each call.
+Its advantage is the absolute difference of its two acceptance probabilities.
+
+Relation search asks for any $\widehat{s}$ with $\rk(y - \widehat{s}G) \leq r$.
+Planted-message search asks for the sampled $s$.
+A verified list solves relation search whenever it is nonempty.
+Recovery of the planted message from a list incurs an additional list-size loss unless uniqueness is known.
+
+\begin{theorem}[Random-code family]
+\label{thm:asymptotic}
+Fix $q$ and let $k,\ell,m$ be integer-valued functions of $n$ satisfying~\eqref{eq:parameters}, with $m$ polynomially bounded and $k\ell = O(\log(n))$.
+If a polynomial-time oracle distinguishes~\eqref{eq:source} from the null experiment with inverse-polynomial advantage, then randomized polynomial-time algorithms solve relation search and planted-message search with inverse-polynomial success.
+Every oracle call keeps the original generator unchanged.
+The same conclusion holds in the equivalent syndrome formulation with a uniform full-row-rank parity-check matrix.
+\end{theorem}
+
+The theorem includes all fixed $k$ with $\ell = O(\log(n))$.
+It also includes $k = O(\sqrt{\log(n)})$ and $\ell = k + 1$.
+Fixed dimension does not make exhaustive message enumeration polynomial, since the message space has size $q^{mk}$.
+It does not require a separately imposed asymptotic gap between $m$ and $n$ for random codes.
+A statistical-distance bound will show that inverse-polynomial advantage forces a larger gap than the finite proof needs.
+
+For fixed codes we use the standard MRD generator condition
+\begin{equation}
+ \det(GB) \neq 0
+ \quad\text{for every }B \in \F_q^{n \times k}
+ \text{ with }\operatorname{rank}_q(B) = k.
+ \label{eq:mrd}
+\end{equation}
+For a full-row-rank generator this is equivalent to minimum rank distance $n - k + 1$.
+Failure gives a nonzero codeword annihilating a $k$-space and therefore having rank at most $n - k$.
+Conversely, any such codeword supplies a matrix $B$ witnessing failure.
+This is also the characterization recorded in~\cite[Lemma~8]{GXYZ25}.
+
+Every Gabidulin generator satisfies~\eqref{eq:mrd}.
+Its restriction to independent columns is a Moore matrix on $k$ independent field elements.
+A singular Moore matrix would yield a nonzero $q$-linearized polynomial of $q$-degree at most $k - 1$ vanishing on a $k$-dimensional base-field space.
+It would have at least $q^k$ roots despite ordinary degree at most $q^{k - 1}$, which is impossible.
+
+The finite theorem in Section~\ref{sec:finite} applies to each such fixed generator with explicit constants.
+In the polynomial regime a sufficiently large logarithmic extension gap suffices, with its required constant determined by the parameters and advantage.
+This is a sufficient reduction condition, not an assertion that every fixed code has nonnegligible distinguishing advantage.
+
+\section{One source replacement and hidden support labels}
+\label{sec:labels}
+
+Let $V = \Row(e) \subseteq \F_q^n$ and $L = V^\perp = \ker(e)$.
+The original label $V$ has dimension $r$, and $L$ has dimension $\ell$.
+Uniformity of the rank sphere makes $V$ uniform on its Grassmannian, independently of $G$ and $s$.
+For any base-field subspace $U$, write $W_U = \Span_K(U) \subseteq K^n$.
+
+\begin{lemma}[One-time source coupling]
+\label{lem:coupling}
+Conditional on $V$, replace $e$ by $N$ uniform on $W_V$ and independent of $G,s$, retaining the same label $V$.
+The total variation distance between the two labeled source laws is exactly
+\begin{equation}
+ d_r = 1 - \prod_{i = 0}^{r - 1}(1 - q^{i - m})
+ \leq \frac{q^r - 1}{(q - 1)q^m}
+ \leq d  := \frac{q^{r - m}}{q - 1} \leq q^{n - m}.
+ \label{eq:sourcecost}
+\end{equation}
+Every joint experiment obtained by adding identically distributed auxiliary randomness has distance at most $d_r$.
+In particular, expectations of a common real-valued function with range of length $a$ differ by at most $a d_r$.
+\end{lemma}
+
+\begin{proof}
+Fix a row-basis matrix $B_V \in \F_q^{r \times n}$ for $V$.
+In the chosen base-field representation, $e = X B_V$ with $X$ uniform among full-column-rank matrices in $\F_q^{m \times r}$.
+An unrestricted uniform $X$ instead produces a uniform vector in $W_V$.
+The probability that this matrix has full column rank is $\prod_{i = 0}^{r - 1}(1 - q^{i - m})$.
+The variation distance between a uniform distribution and its conditioning on an event is the probability of that event's complement.
+This proves the equality in~\eqref{eq:sourcecost}, also after retaining the common label $V$.
+The union bound gives $d_r \leq \sum\limits_{i = 0}^{r - 1}q^{i - m} = (q^r - 1)/((q - 1)q^m)$.
+The remaining inequalities follow from $q^r - 1 < q^r$, $r < n$, and $q \geq 2$.
+Couple the two initial sources optimally and use identical auxiliary randomness on both sides.
+The resulting experiments disagree with probability at most $d_r$, proving the remaining statements.
+\end{proof}
+
+Choose independent uniform rows $v_i \in \F_q^n$ and amplitudes $a_i \in K$.
+On the same coupled probability space, define
+\begin{align}
+ U_j & = V + \Span_{\F_q}(v_1,\ldots,v_j),\notag\\
+ M_j & = e + \sum\limits_{i = 1}^{j}a_i v_i,
+ & N_j & = N + \sum\limits_{i = 1}^{j}a_i v_i,\notag\\
+ y_j & = sG + M_j,
+ & \widetilde y_j & = sG + N_j.
+ \label{eq:prefix}
+\end{align}
+The space $U_j$ is an analytical label, not the observed row space of $M_j$ or $N_j$.
+It is retained even when either actual rank decreases.
+Let $p_j$ and $\widetilde p_j$ denote the acceptance probabilities of $D(G,y_j)$ and $D(G,\widetilde y_j)$, and let $p_\infty = \E[D(G,u)]$ for independent uniform $u \in K^n$.
+
+\begin{lemma}[Labels, stationarity, and their dimension chain]
+\label{lem:labels}
+Conditional on $V,v_1,\ldots,v_j$, the ideal error $N_j$ is uniform in $W_{U_j}$ and independent of $G,s$.
+Adding any independent random vector in $W_{U_j}$ preserves this conditional law.
+On the actual source, every $b \in U_j^\perp$ satisfies $eb = 0$ and $y_jb = yb = s(Gb)$.
+The codimension $D_j = n - \dim(U_j)$ starts at $D_0 = \ell$ and has transitions
+\begin{align}
+ \Pr(D_{j + 1} = c \mid D_j = c) & = q^{-c},\notag\\
+ \Pr(D_{j + 1} = c - 1 \mid D_j = c) & = 1 - q^{-c}
+ \quad (1 \leq c \leq \ell).
+ \label{eq:chain}
+\end{align}
+with $0$ absorbing.
+Conditional on $D_j = c$, the label $U_j$ is uniform among the $(n - c)$-dimensional base-field subspaces.
+\end{lemma}
+
+\begin{proof}
+A sum of independent uniform vectors in linear subspaces is uniform in their sum.
+Apply this to $N \in W_V$ and $a_i v_i \in K v_i$, conditional on all mask rows.
+The label and error sampling are independent of $G,s$, establishing the first assertion.
+Translation of a uniform vector by any independently sampled vector of the same space leaves its distribution unchanged.
+
+The deterministic inclusion $V \subseteq U_j$ implies $U_j^\perp \subseteq \ker(e)$.
+Every vector in $U_j^\perp$ also annihilates each mask row, which proves the displayed recovery equations without any exceptional rank-growth event.
+A uniform new row lies in a codimension-$c$ subspace with probability $q^{-c}$.
+Otherwise adjoining it increases the dimension by one, proving~\eqref{eq:chain}.
+Finally, the joint distribution of the original uniform label and the uniform mask rows is invariant under $\GL_n(\F_q)$.
+This group acts transitively on subspaces of each dimension.
+Conditional on the dimension, $U_j$ is therefore uniform.
+\end{proof}
+
+\begin{lemma}[Generator images and low-codimension uniformization]
+\label{lem:images}
+For the random generator experiment, set
+\begin{equation}
+ \eta_G = \frac{4}{Q},
+ \quad
+ \beta = \frac{4}{Q}\gauss{\ell}{k}
+ \leq 16q^{k(\ell - k)-m}.
+ \label{eq:randomerrors}
+\end{equation}
+For any fixed base-field subspace $U$ of codimension $c \leq k$, independent of $G$, the joint law of $(G,sG+N_U)$ with uniform $N_U \in W_U$ is within $\eta_G$ of $(G,u)$.
+With probability at least $1 - \beta$, every full-rank $B \in \F_q^{n \times k}$ whose columns belong to the original $L$ has invertible image $GB$.
+For a fixed generator satisfying~\eqref{eq:mrd}, both conclusions hold with $\eta_G = \beta = 0$.
+\end{lemma}
+
+\begin{proof}
+First sample an unrestricted uniform $G_0 \in K^{k \times n}$.
+Its probability of full row rank is
+\[
+ \zeta = \prod_{i = 0}^{k - 1}(1 - Q^{i - n})
+ \geq 1 - \sum\limits_{i = 0}^{k - 1}Q^{i - n}
+ > \frac{1}{2}.
+\]
+The parameter range gives $Q \geq 8$, so the last bound follows even from the larger geometric sum $1/(Q - 1)$.
+For a fixed full-column-rank $B_c \in \F_q^{n \times c}$ with $c \leq k$, the product $G_0B_c$ is uniform in $K^{k \times c}$.
+Its probability of deficient column rank is at most
+\[
+ \sum\limits_{i = 0}^{c - 1}Q^{i - k}
+ \leq \frac{1}{Q - 1}
+ \leq \frac{2}{Q}.
+\]
+Conditioning on full row rank of $G_0$ gives failure probability at most $4/Q$ for the actual generator $G$.
+
+Let $B_c$ be a column basis of $U^\perp$.
+Then $W_U$ is exactly the kernel over $K$ of $x \mapsto xB_c$.
+If $GB_c$ has column rank $c$, the code $\Row_K(G)$ surjects onto $K^n/W_U$.
+Consequently, the independent sum $sG+N_U$ is uniform on $K^n$.
+Couple the received word to a uniform word separately for each good generator and average the failure probability over the original generator distribution.
+This proves the joint variation bound without conditioning the null generator distribution.
+The argument also applies after averaging any independent distribution of labels $U$ of codimension at most $k$.
+
+For the simultaneous statement, condition on the original $L$, which is independent of $G$.
+There are $\gauss{\ell}{k}$ base-field $k$-subspaces of $L$.
+Invertibility of their images is basis independent.
+A union bound over these subspaces gives $\beta$ and covers every tuple that a subsequent adaptive Fourier procedure might select.
+The elementary bound $\gauss{\ell}{k} \leq 4q^{k(\ell - k)}$ follows by bounding the denominator of its product formula below by $\prod_{i = 1}^{\infty}(1 - q^{-i}) > 1/4$.
+
+For a fixed generator satisfying~\eqref{eq:mrd}, a restriction to any $c \leq k$ independent columns has full column rank, by extending those columns to $k$ independent columns.
+Thus both types of image failure are impossible, and the same uniformization argument is exact.
+\end{proof}
+
+\section{The full-rank Fourier component}
+
+Fix a nontrivial additive character $\psi$ of $\F_q$.
+For $X \in \F_q^{k \times n}$ and $B \in \F_q^{n \times k}$, use the pairing $\operatorname{tr}(XB)$ and the normalized Fourier transform
+\[
+ \widehat F(B) = q^{-kn}\sum\limits_{X \in \F_q^{k \times n}}
+ F(X)\psi\!\left(-\operatorname{tr}(XB)\right).
+\]
+For a received word $y_j$ after $j$ masks, define the bounded profile
+\begin{equation}
+ F_j(X) = \E_{\alpha \leftarrow K^k,D}\!\left[D(G,y_j + \alpha X)\right].
+ \label{eq:profile}
+\end{equation}
+Here the expectation includes the fresh randomness of $D$.
+One randomized evaluation requires one call to $D$ and $k$ independent uniform elements of $K$.
+The profile satisfies $F_j(SX) = F_j(X)$ for every $S \in \GL_k(\F_q)$, since multiplication by $S$ preserves the uniform law of $\alpha$.
+
+Set
+\begin{equation}
+ c_t = (-1)^tq^{\binom{t}{2}}\gauss{k}{t},
+ \quad
+ P_k(z) = \sum\limits_{t = 0}^k c_tz^t
+ = \prod_{i = 0}^{k - 1}(1 - q^iz),
+ \label{eq:coefficients}
+\end{equation}
+and define
+\begin{equation}
+ A_k = \sum\limits_{t = 0}^k|c_t|
+ = \prod_{i = 0}^{k - 1}(1 + q^i),
+ \quad R_k = \frac{A_k}{2}.
+ \label{eq:norms}
+\end{equation}
+Both product identities are the finite $q$-binomial identity.
+
+\begin{lemma}[Full-rank projection]
+\label{lem:projection}
+Let $F\colon\F_q^{k \times n} \to [0,1]$ be invariant under left multiplication by $\GL_k(\F_q)$.
+For a base-field subspace $V \leq \F_q^n$, put $L = V^\perp$ and let $\mathcal A_t(F,V)$ be the average of $F$ when its first $k - t$ rows are independent uniform elements of $V$ and its last $t$ rows are independent uniform elements of $\F_q^n$.
+Then
+\begin{equation}
+ W(F,V) := 
+ \sum\limits_{\substack{B \in L^k\\ \rk(B) = k}}\widehat F(B)
+ = \sum\limits_{t = 0}^k c_t\mathcal A_t(F,V),
+ \quad |W(F,V)| \leq R_k.
+ \label{eq:projection}
+\end{equation}
+Here $B \in L^k$ means that all $k$ columns of $B$ lie in $L$.
+\end{lemma}
+
+\begin{proof}
+A change of variables gives $\widehat F(BS) = \widehat F(B)$ for every $S \in \GL_k(\F_q)$.
+Regard $B$ as a map from $\F_q^k$ to $L$.
+For $H \leq \F_q^k$, set
+\[
+ T_H = \sum\limits_{\substack{B\colon\F_q^k \to L\\ H \subseteq \ker(B)}}\widehat F(B).
+\]
+If $H$ is spanned by the last $t$ coordinate vectors, Fourier orthogonality gives $T_H = \mathcal A_t(F,V)$.
+Indeed, the corresponding last $t$ frequency columns must vanish and the remaining columns must belong to $V^\perp$.
+For an arbitrary $t$-dimensional $H$, the same equality follows from the right $\GL_k(\F_q)$-invariance of $\widehat F$.
+For a kernel of dimension $d$, the subspace sum is
+\[
+ \sum\limits_{H \leq \ker(B)}(-1)^{\dim(H)}q^{\binom{\dim(H)}{2}}
+ = \sum\limits_{t = 0}^{d}(-1)^tq^{\binom{t}{2}}\gauss{d}{t}
+ = \prod_{i = 0}^{d - 1}(1 - q^i).
+\]
+This equals one when $d = 0$ and zero otherwise.
+Insert this indicator into the sum over $B\colon\F_q^k \to L$, interchange the finite sums, and group $H$ by dimension to obtain~\eqref{eq:projection}.
+The right side is real.
+Since $P_k(1) = 0$, the positive and negative coefficient masses each equal $A_k/2$.
+Every $\mathcal A_t(F,V)$ lies in $[0,1]$, which proves the bound by $R_k$.
+\end{proof}
+
+For each hidden label $U_j$, write $W_j = W(F_j,U_j)$.
+The label property $U_j^\perp \subseteq \ker(e)$ holds for every actual prefix, so every frequency in this sum consists of original-error kernel vectors.
+The algorithm does not need to know $U_j$.
+Write $p_j$ and $\widetilde p_j$ for actual-source and ideal-source acceptance after $j$ masks, and $p_\infty$ for null acceptance.
+
+\begin{lemma}[Source-averaged recurrence]
+\label{lem:recurrence}
+Let $\widetilde p_j$ denote the acceptance probability after $j$ masks in the ideal source from Lemma~\ref{lem:coupling}.
+Then
+\[
+ \E_{\mathrm{ideal}}[W_j]
+ = \sum\limits_{t = 0}^k c_t\widetilde p_{j + t}.
+\]
+Moreover, for every $j$,
+\[
+ \left|\E_{\mathrm{actual}}[W_j]-\E_{\mathrm{ideal}}[W_j]\right|
+ \leq A_kd_r,
+ \quad
+ d_r = 1 - \prod_{i = 0}^{r - 1}(1 - q^{i - m})
+ \leq \frac{q^{r - m}}{q - 1}.
+\]
+\end{lemma}
+
+\begin{proof}
+Conditional on the mask rows and $U_j$, the ideal error is uniform on $\Span_K(U_j)$ by Lemma~\ref{lem:labels}.
+In $\mathcal A_t(F_j,U_j)$, first perform the $k - t$ additions whose base-field directions lie in $U_j$.
+These preserve that uniform law exactly.
+The remaining $t$ unrestricted additions have precisely the law of the next $t$ masks, so the ideal expectation of this average is $\widetilde p_{j + t}$.
+Apply Lemma~\ref{lem:projection} to obtain the recurrence.
+The initial source-label coupling has mismatch probability $d_r$ and extends through every subsequent mask using shared randomness.
+Since $W_j$ takes values in $[-R_k,R_k]$, the resulting expectation discrepancy is at most $2R_kd_r = A_kd_r$.
+\end{proof}
+
+\section{A finite interpolation inverse}
+
+Put $h = \ell - k$.
+All filter and interpolation polynomials in this section have rational coefficients.
+For $0 \leq d \leq \ell$, let $\Delta_d$ be the ideal acceptance gap relative to the null experiment when the label is uniform of codimension $d$.
+Average over the public generator as well when its law is random.
+Adjoining a uniform base-field row preserves a codimension-$d$ label with probability $q^{-d}$ and otherwise reduces its codimension by one.
+Conditional on the new codimension, the label remains uniform.
+The resulting operator on sequences is
+\[
+ (\mathcal T f)_0 = f_0,
+ \quad
+ (\mathcal T f)_d = q^{-d}f_d+(1 - q^{-d})f_{d - 1}
+ \quad(1 \leq d \leq \ell).
+\]
+It contracts the supremum norm, and
+\[
+ \widetilde p_j - p_\infty = (\mathcal T^j\Delta)_\ell,
+ \quad
+ \E_{\mathrm{ideal}}[W_j]
+ = (\mathcal T^jP_k(\mathcal T)\Delta)_\ell.
+\]
+The second identity uses the recurrence and $P_k(1) = 0$.
+The low-codimension estimate from the preceding section gives $|\Delta_d| \leq \eta_G$ for $d \leq k$, where $\eta_G = 4/Q$ for the random-generator ensemble and $\eta_G = 0$ for a fixed MRD generator.
+
+Define $I_{k,\ell}$ as the unique polynomial of degree at most $h - 1$ satisfying
+\begin{equation}
+ I_{k,\ell}(q^{-d}) = P_k(q^{-d})^{-1}
+ \quad(k + 1 \leq d \leq \ell).
+ \label{eq:interpolation}
+\end{equation}
+The nodes are distinct, and none is a root of $P_k$.
+Write
+\begin{equation}
+ I_{k,\ell}(z) = \sum\limits_{j = 0}^{h - 1}w_jz^j,
+ \quad Z = \sum\limits_{j = 0}^{h - 1}|w_j|,
+ \quad
+ I_{k,\ell}(z)P_k(z) = \sum\limits_{u = 0}^{\ell - 1}b_uz^u.
+ \label{eq:weights}
+\end{equation}
+
+\begin{lemma}[Finite inverse and boundary error]
+\label{lem:inverse}
+On sequences vanishing at all $d \leq k$, the operator $I_{k,\ell}(\mathcal T)P_k(\mathcal T)$ is the identity.
+For the ideal source,
+\begin{equation}
+ \left|\sum\limits_{j = 0}^{h - 1}w_j\E_{\mathrm{ideal}}[W_j]
+       -(\widetilde p_0 - p_\infty)\right|
+ \leq \Xi\eta_G,
+ \quad
+ \Xi := \sum\limits_{u = h}^{\ell - 1}|b_u| \leq A_kZ.
+ \label{eq:boundary}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The space of sequences vanishing at $d \leq k$ is invariant under $\mathcal T$.
+If $f$ vanishes at $d \leq s$, then $(\mathcal T - q^{-(s + 1)}I)f$ vanishes at $d \leq s + 1$.
+Applying these factors for $s = k,\ldots,\ell - 1$ proves that
+\[
+ \prod_{d = k + 1}^{\ell}(\mathcal T - q^{-d}I) = 0
+\]
+on this invariant space.
+By~\eqref{eq:interpolation}, the polynomial $I_{k,\ell}(z)P_k(z)-1$ is divisible by $\prod_{d = k + 1}^{\ell}(z - q^{-d})$.
+This proves the inverse identity.
+
+Split $\Delta = \Delta^++\Delta^-$, where $\Delta^+$ vanishes at $d \leq k$ and $\Delta^-$ is supported there.
+Then $\|\Delta^-\|_\infty \leq \eta_G$ and $\Delta^-_\ell = 0$.
+The inverse identity shows that the discrepancy in~\eqref{eq:boundary} is
+\[
+ \left(I_{k,\ell}(\mathcal T)P_k(\mathcal T)\Delta^-\right)_\ell.
+\]
+Starting at codimension $\ell$, fewer than $h = \ell - k$ updates cannot reach any codimension at most $k$.
+Thus $(\mathcal T^u\Delta^-)_\ell = 0$ for $u<h$.
+For the remaining powers, Markov contraction gives $| (\mathcal T^u\Delta^-)_\ell | \leq \eta_G$, proving the bound by $\Xi\eta_G$.
+Finally, the coefficient norm is submultiplicative, so $\Xi \leq \|I_{k,\ell}P_k\|_1 \leq ZA_k$.
+\end{proof}
+
+\begin{lemma}[Explicit interpolation and coefficient norm]
+\label{lem:norm}
+Define
+\[
+ \kappa_q = \prod_{a = 1}^{\infty}(1 - q^{-a})^{-1}<4,
+ \quad \chi_s = \prod_{a = 2}^{s + 1}(1 - q^{-a}).
+\]
+The interpolation polynomial has the explicit Newton form
+\begin{equation}
+ I_{k,\ell}(z) = 
+ \sum\limits_{j = 0}^{h - 1}
+ \frac{\gauss{j + k - 1}{k - 1}}{\chi_{k + j}}
+ \prod_{i = 1}^{j}(z - q^{-(k + i)}).
+ \label{eq:newton}
+\end{equation}
+In particular,
+\[
+ 1<Z \leq \kappa_q^3\sum\limits_{j = 0}^{h - 1}q^{(k - 1)j},
+ \quad
+ R_k \leq \kappa_q q^{\binom{k}{2}}.
+\]
+\end{lemma}
+
+\begin{proof}
+Put $f_s(z) = P_s(z)^{-1}$ and define
+\[
+ D_qf(z) = \frac{f(qz)-f(z)}{(q - 1)z},
+ \quad [s]_q = \frac{q^s - 1}{q - 1}.
+\]
+Cancellation of common denominator factors gives $D_qf_s = [s]_qf_{s + 1}$.
+Induction yields $D_q^jf_k = \bigl(\prod_{a = 0}^{j - 1}[k + a]_q\bigr)f_{k + j}$.
+The divided difference on the geometric nodes $z,qz,\ldots,q^jz$ equals $D_q^jf(z)/\prod_{a = 1}^{j}[a]_q$.
+Indeed, its recursion subtracts the preceding divided differences at $qz$ and $z$ and divides by $(q^j - 1)z$, which gives this identity inductively.
+Take $z = q^{-(k + j + 1)}$ and use symmetry of divided differences in their nodes.
+The resulting order-$j$ Newton coefficient at $q^{-(k + 1)},\ldots,q^{-(k + j + 1)}$ is
+\[
+ \frac{\prod_{a = 0}^{j - 1}[k + a]_q}{\prod_{a = 1}^{j}[a]_q}
+ f_{k + j}(q^{-(k + j + 1)})
+ = \frac{\gauss{j + k - 1}{k - 1}}{\chi_{k + j}}.
+\]
+Empty products cover $j = 0$, proving~\eqref{eq:newton}.
+
+The Gaussian product formula gives
+\[
+ \gauss{j + k - 1}{k - 1}
+ = q^{(k - 1)j}\prod_{a = 1}^{k - 1}
+ \frac{1 - q^{-(j + a)}}{1 - q^{-a}}
+ \leq \kappa_q q^{(k - 1)j}.
+\]
+Also $\chi_{k + j}^{-1} \leq \kappa_q$.
+The coefficient norm of the $j$th Newton basis polynomial is
+\[
+ \prod_{i = 1}^{j}(1 + q^{-(k + i)})
+ \leq \prod_{i = 1}^{j}(1 - q^{-(k + i)})^{-1}
+ \leq \kappa_q.
+\]
+Apply the triangle inequality to~\eqref{eq:newton} to obtain the asserted bound on $Z$.
+Since $0<q^{-d}<1$ and $P_k(q^{-d})<1$ at every interpolation node, $I_{k,\ell}(q^{-d})>1$ and hence $Z>1$.
+Finally,
+\[
+ R_k = \prod_{i = 1}^{k - 1}(1 + q^i)
+ = q^{\binom{k}{2}}\prod_{i = 1}^{k - 1}(1 + q^{-i})
+ \leq \kappa_q q^{\binom{k}{2}}.
+\]
+For completeness, $\kappa_q<4$ follows by taking the first three factors at $q = 2$ and bounding the remaining product below by $1 - \sum\limits_{a = 4}^{\infty}2^{-a} = 7/8$.
+\end{proof}
+
+When $\ell = k + 1$, the polynomial is the constant $I_{k,k + 1} = 1/\chi_k$.
+Then $Z = 1/\chi_k$ and $\Xi = (A_k - 1)/\chi_k$.
+Thus the finite inverse contains the direct minimal-deficit reduction as its first member, with no mask prefix.
+
+\section{The finite reduction}
+\label{sec:finite}
+
+\begin{theorem}[Explicit code-preserving reduction]
+\label{thm:finite}
+Assume~\eqref{eq:parameters} and use either the random generator experiment or a fixed generator satisfying~\eqref{eq:mrd}.
+Suppose $D$ has advantage at least $\varepsilon \in (0,1]$ for the indicated source and null experiments.
+Use the previously defined $A_k = 2R_k$, interpolation polynomial $I_{k,\ell}$, coefficient norm $Z$, boundary norm $\Xi$, source bound $d$, and image-error bounds $\eta_G,\beta$.
+For a fixed MRD generator, $\eta_G = \beta = 0$.
+If
+\begin{equation}
+ d(1 + A_k Z) + \Xi\eta_G + R_k Z\beta \leq \varepsilon/2,
+ \label{eq:budget}
+\end{equation}
+put
+\begin{equation}
+ \tau = \frac{\varepsilon}{4Zq^{k\ell}}.
+ \label{eq:tau}
+\end{equation}
+There is a randomized oracle algorithm returning at most $2/\tau^2$ distinct verified messages and containing the planted message with probability at least
+\begin{equation}
+ p_{\rm list} \geq \frac{\varepsilon}{8R_k Z}.
+ \label{eq:listsuccess}
+\end{equation}
+Relation search succeeds with at least this probability, and uniform selection from a nonempty list recovers the planted message with probability at least
+\begin{equation}
+ p_{\rm planted} \geq \frac{\varepsilon\tau^2}{16R_k Z}.
+ \label{eq:plantsuccess}
+\end{equation}
+The number of calls to $D$ is
+\begin{equation}
+ O\!\left(qkn\tau^{-6}\log(qkn/\tau)\right),
+ \label{eq:cost}
+\end{equation}
+with additional expected polynomial overhead in $m,n,k,\ell,q,1/\tau$.
+Every oracle query uses the original generator $G$.
+\end{theorem}
+
+\subsection{Algorithm}
+
+Compute the interpolation polynomial exactly and sample $J$ with
+\[
+ \Pr(J = j) = |w_j|/Z,
+ \quad 0 \leq j < h = \ell - k.
+\]
+Ignore zero weights.
+Generate $J$ masks and fix the resulting received word $y_J$.
+Apply the Fourier-listing procedure of Lemma~\ref{lem:listing} to $F_J$ on $kn$ base-field coordinates, with threshold $\tau$ and failure probability $1/2$.
+For every returned frequency $B$, discard it unless $\operatorname{rank}_q(B) = k$ and $GB$ is invertible over $K$.
+For each remaining frequency compute
+\begin{equation}
+ s_B = (yB)(GB)^{-1},
+ \label{eq:recovery}
+\end{equation}
+using the original $y$.
+Retain the distinct messages satisfying $\rk(y - s_BG) \leq r$ and return them.
+
+This algorithm uses neither the hidden labels nor the sign of the distinguishing gap.
+The signs of the interpolation weights are used only in its analysis.
+Rational interpolation has polynomial bit complexity in $k,\ell,\log(q)$, since the nodes and values have polynomial bit lengths.
+Exact finite sampling has expected polynomial bit cost.
+For strict polynomial-time asymptotic reductions, truncate rejection sampling with negligible failure, preserving inverse-polynomial success.
+
+\subsection{Proof of the success guarantee}
+
+\begin{proof}[Proof of Theorem~\ref{thm:finite}]
+Let $\sigma_j$ be the sign of the nonzero coefficient $w_j$.
+The source-averaged recurrence and the finite inverse give
+\begin{equation}
+ \left|Z\E[\sigma_J W_J] - (p_0 - p_\infty)\right|
+ \leq d_r(1 + A_k Z) + \Xi\eta_G.
+ \label{eq:signal}
+\end{equation}
+Let $\mathcal H$ be the simultaneous invertibility event of Lemma~\ref{lem:images}, with $\Pr(\mathcal H^c) \leq \beta$.
+Since $|W_J| \leq R_k$, hypothesis~\eqref{eq:budget} implies
+\[
+ |\E[\sigma_J W_J]| - R_k\beta \geq \frac{\varepsilon}{2Z}.
+\]
+The left side is at most $\E[|W_J|\mathbf{1}_{\mathcal H}]$.
+Using the pointwise upper bound again gives
+\begin{equation}
+ \Pr\!\left(\mathcal H\text{ and }|W_J| \geq \frac{\varepsilon}{4Z}\right)
+ \geq \frac{\varepsilon}{4R_k Z}.
+ \label{eq:heavy-event}
+\end{equation}
+
+There are at most $q^{k\ell}$ ordered frequency tuples in $(U_J^\perp)^k$.
+On the event in~\eqref{eq:heavy-event}, the projection identity and triangle inequality imply a rank-$k$ frequency $B$ with $|\widehat{F_J}(B)| \geq \tau$ and all columns in $U_J^\perp$.
+These columns lie in the original $\ker(e)$ deterministically.
+On $\mathcal H$, the image matrix $GB$ is invertible.
+Fourier listing finds every heavy frequency with conditional probability at least $1/2$, and~\eqref{eq:recovery} then equals the original $s$.
+It passes verification because the original error has rank $r$.
+This proves~\eqref{eq:listsuccess}.
+The list-size and query bounds follow from Lemma~\ref{lem:listing} with $N = kn$.
+Uniform selection loses at most a factor $2/\tau^2$, giving~\eqref{eq:plantsuccess}.
+\end{proof}
+
+The Fourier routine makes adaptive queries to a fixed profile with fresh evaluation randomness.
+The proof does not claim that each query itself follows the original planted distribution.
+The source average establishes a heavy coefficient before the listing guarantee is applied to that fixed profile.
+
+\begin{corollary}[Simple sufficient finite gaps]
+\label{cor:gap}
+For the random generator ensemble,~\eqref{eq:budget} holds if
+\begin{equation}
+ q^{\max(n,k(\ell - k)) - m} \leq \frac{\varepsilon}{64R_k Z}.
+ \label{eq:randomgap}
+\end{equation}
+For a fixed MRD generator it suffices that
+\begin{equation}
+ q^{n - m} \leq \frac{\varepsilon}{8R_k Z}.
+ \label{eq:fixedgap}
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+In the random case let the left side of~\eqref{eq:randomgap} be $\gamma$.
+Then $d \leq \gamma$, $\eta_G \leq 4\gamma$, and $\beta \leq 4\kappa_q\gamma < 16\gamma$, using $\gauss{\ell}{k} \leq \kappa_q q^{k(\ell - k)}$.
+Since $A_k = 2R_k$, $Z \geq 1$, and $R_k \geq 1$, the budget is at most
+\[
+ \gamma(1 + 26R_k Z) \leq 27R_k Z\gamma < \varepsilon/2.
+\]
+For a fixed MRD generator the only term is $d(1 + 2R_k Z) \leq 3R_k Zq^{n - m} \leq 3\varepsilon/8$.
+\end{proof}
+
+\subsection{The minimal deficit and the first dimensions}
+
+At $\ell = k + 1$ there is one interpolation node, so
+\begin{equation}
+ \chi_k  := P_k(q^{-(k + 1)}) = \prod_{j = 2}^{k + 1}(1 - q^{-j}),
+ \quad I_{k,k + 1}(z) = 1/\chi_k.
+ \label{eq:direct}
+\end{equation}
+Consequently $J = 0$, $Z = 1/\chi_k$, and $\Xi = (A_k - 1)/\chi_k$.
+The finite budget becomes
+\begin{equation}
+ (A_k + \chi_k)d + (A_k - 1)\eta_G + R_k\beta
+ \leq \chi_k\varepsilon/2.
+ \label{eq:directbudget}
+\end{equation}
+The threshold and list success are
+\begin{equation}
+ \tau = \frac{\chi_k\varepsilon}{4q^{k(k + 1)}},
+ \quad p_{\rm list} \geq \frac{\chi_k\varepsilon}{8R_k}.
+ \label{eq:directloss}
+\end{equation}
+Direct extraction at the smallest informative deficit is therefore an exact special case of the same finite interpolation theorem.
+
+\begin{table}[t]
+\centering
+\caption{Instances of the common filter and direct minimal-deficit reduction.}
+\label{tab:dimensions}
+\begin{tabular}{@{}ccl@{}}
+\toprule
+$k$ & Minimal $\ell$ & $P_k(z)$\\
+\midrule
+$1$ & $2$ & $1 - z$\\
+$2$ & $3$ & $1 - (q + 1)z + qz^2$\\
+$3$ & $4$ & $1 - (q^2 + q + 1)z$\\
+& & ${}+ q(q^2 + q + 1)z^2 - q^3z^3$\\
+general $k$ & $k + 1$ & $\prod\limits_{i = 0}^{k - 1}(1 - q^iz)$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For $q = 2$, the direct list-success factors are $3\varepsilon/32$ at $k = 1$, $7\varepsilon/256$ at $k = 2$, and $21\varepsilon/4096$ at $k = 3$.
+These are conservative reduction guarantees, not measured decoder success rates.
+The quantity $\chi_k$ is bounded below by $\kappa_q^{-1}$ uniformly in $k$.
+The first dimensions are governed by the same projection, label chain, and interpolation construction.
+
+\section{Statistical distance and the polynomial regime}
+\label{sec:consequences}
+
+The finite extension gap is automatic for random codes whenever the original decision problem has nonnegligible distinguishing advantage in the stated regime.
+We prove this directly from universal hashing.
+Recall $\kappa_q = \prod_{i = 1}^{\infty}(1 - q^{-i})^{-1} < 4$.
+
+\begin{lemma}[Random-code statistical distance]
+\label{lem:lhl}
+For a uniform full-row-rank parity-check matrix $H \in K^{(n - k) \times n}$, independent uniform $e \in \Sph_r^{m,n}$, and independent uniform $z \in K^{n - k}$,
+\begin{equation}
+ \TV\bigl(\Law(H,He^{\mathsf T}),\Law(H,z)\bigr)
+ \leq \frac{1}{2}\sqrt{\frac{q^{m(n - k)}}{|\Sph_r^{m,n}|}}
+ \leq \frac{\kappa_q}{2}q^{((\ell - k)m - \ell n + \ell^2)/2}.
+ \label{eq:lhl}
+\end{equation}
+The same bound holds for the planted and null received-word experiments in Section~\ref{sec:model}.
+Consequently, an advantage of at least $\varepsilon$ requires
+\begin{equation}
+ (\ell - k)(m - n)
+ \geq kn-\ell^2 - 2\log_q(2/\varepsilon).
+ \label{eq:lhlgap}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The kernel of $H$ is a uniform $k$-dimensional $K$-subspace.
+For every nonzero $x \in K^n$, transitivity on nonzero vectors gives
+\[
+ \Pr(Hx^{\mathsf T} = 0)
+ = \frac{Q^k - 1}{Q^n - 1}
+ \leq Q^{-(n - k)}.
+\]
+Thus the maps $x \mapsto Hx^{\mathsf T}$ form a universal family with output size $M = Q^{n - k}$.
+Write $p_H$ for the distribution of $He^{\mathsf T}$ conditional on $H$, and let $e'$ be an independent copy of $e$.
+The collision calculation gives
+\begin{align*}
+ \E_H\!\left[\sum\limits_z p_H(z)^2\right]
+ & = \Pr(He^{\mathsf T} = He'^{\mathsf T})\\
+ & \leq \frac{1}{|\Sph_r^{m,n}|}
+ + \left(1 - \frac{1}{|\Sph_r^{m,n}|}\right)\frac{1}{M}.
+\end{align*}
+After subtracting $1/M$, applying Cauchy--Schwarz for each $H$, and then applying Jensen's inequality, we obtain
+\[
+ \E_H[\TV(p_H,\Unif(K^{n - k}))]
+ \leq \frac{1}{2}\sqrt{\frac{M}{|\Sph_r^{m,n}|}}.
+\]
+The exact rank count is
+\[
+ |\Sph_r^{m,n}|
+ = \prod_{i = 0}^{r - 1}\frac{(q^m - q^i)(q^n - q^i)}{q^r - q^i}
+ \geq \kappa_q^{-2}q^{r(m + n - r)}.
+\]
+Substituting $r = n - \ell$ proves~\eqref{eq:lhl}.
+
+To compare with the received-word experiment, first choose a uniform $k$-dimensional code $C$.
+Conditional on $C$, choose independent uniform generator and parity-check bases $G,H$ with $\Row_K(G) = \ker(H) = C$.
+Both marginal matrix distributions are the required uniform full-row-rank distributions.
+For a fixed compatible pair $(G,H)$, a uniform message makes $sG+e$ uniform within its syndrome coset.
+The null word is likewise uniform within its uniform syndrome coset.
+Removing or adding these common conditional coset distributions leaves total variation unchanged.
+The auxiliary generator basis is independent of the error conditional on $H$, and the auxiliary parity-check basis is independent of the error conditional on $G$.
+Consequently,
+\[
+ \TV\bigl(\Law(G,sG+e),\Law(G,u)\bigr)
+ = \TV\bigl(\Law(H,He^{\mathsf T}),\Law(H,z)\bigr).
+\]
+Finally, $\varepsilon \leq 2q^{((\ell - k)m - \ell n + \ell^2)/2}$ because $\kappa_q/2 < 2$.
+Rearranging this inequality gives~\eqref{eq:lhlgap}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:asymptotic}]
+Write $\varepsilon \geq n^{-a}$ for some constant $a$ and all sufficiently large $n$ in the promised family.
+The hypothesis $k\ell = O(\log(n))$ implies $\ell = O(\log(n))$ and $k^2 = O(\log(n))$.
+Hence $\ell^2 = o(n)$, and~\eqref{eq:lhlgap} gives, for sufficiently large $n$,
+\[
+ m - n \geq \frac{kn}{2(\ell - k)} = \Omega(n/\log(n)).
+\]
+Also $k(\ell - k) = O(\log(n)) < n$, so the left side of the sufficient random-code condition~\eqref{eq:randomgap} is $q^{n - m}$.
+It is $q^{-\Omega(n/\log(n))}$.
+The previously proved bounds on $R_k$ and $Z$ give $R_k Z = q^{O(k\ell)}\operatorname{poly}(\ell)$, which is polynomial in $n$.
+Thus~\eqref{eq:randomgap} holds for all sufficiently large $n$.
+
+The reciprocal threshold $1/\tau = 4Zq^{k\ell}/\varepsilon$ is polynomial in $n$.
+Both inverse success bounds in Theorem~\ref{thm:finite} are therefore polynomial, as is the oracle cost.
+The remaining arithmetic has polynomial cost because $m$ is polynomially bounded.
+This proves the received-word conclusions.
+The syndrome conclusion follows from Proposition~\ref{prop:syndrome} below.
+\end{proof}
+
+For fixed MRD generators, the statistical implication~\eqref{eq:lhlgap} need not hold.
+The explicit sufficient condition~\eqref{eq:fixedgap} is retained.
+When $k\ell = O(\log(n))$ and $\varepsilon$ is inverse polynomial, a sufficiently large logarithmic gap $m - n$ satisfies that condition.
+
+The same counting calculation explains why the main theorem requires $\ell > k$.
+For $0 \leq \ell \leq k$ and $m \geq n$, the exponent in~\eqref{eq:lhl} is at most $(-kn + \ell^2)/2$.
+It is strongly negative when $k = o(n)$.
+Thus $\ell = k + 1$ is the first asymptotically informative rank deficit in the low-dimensional regime considered here.
+
+\subsection{Syndrome implementation with unchanged parity check}
+
+\begin{proposition}[Compatible public bases]
+\label{prop:syndrome}
+The reduction can be implemented for syndrome inputs $(H,z)$ while keeping the original $H$ unchanged in every decision query.
+An auxiliary compatible generator is sampled once and retained throughout the reduction.
+This holds for uniform random full-row-rank parity-check matrices and for a fixed MRD code with fixed compatible public bases.
+\end{proposition}
+
+\begin{proof}
+Given $H$, sample $G$ uniformly among row bases of $\ker(H)$ and keep this generator fixed.
+Given $z$, solve $Hy^{\mathsf T} = z$ and add a uniform codeword to obtain a uniform lift $y$ of the syndrome.
+If $z = He^{\mathsf T}$ for a uniform rank-$r$ error, then conditional on $(H,G,e)$ the lift has the form $y = e + sG$ with independent uniform $s \in K^k$.
+If $z$ is uniform, its uniform lift is uniform in $K^n$.
+For the random-code ensemble, the compatible marginal $G$ is uniform among full-row-rank generators, as in the proof of Lemma~\ref{lem:lhl}.
+
+Use the lifted oracle $\widetilde D(H,G,x) = D(H,Hx^{\mathsf T})$.
+Every invocation supplies the original $H$ to $D$.
+The proof of Theorem~\ref{thm:finite} permits auxiliary public data sampled conditionally on $G$, independently of the source error and message, and then retained unchanged.
+Indeed, the Fourier identities hold for every fixed public pair, the source coupling preserves that pair, and the uniformization proof conditions on it without changing the generator failure bound.
+Here $H$ is precisely such auxiliary data.
+Resampling it during the profile computation is unnecessary and is not part of the algorithm.
+
+Apply the received-word reduction to this fixed compatible pair and the lift $y$.
+For every verified message $\widehat{s}$ it returns, output $\widehat e = y - \widehat{s}G$.
+Then $H\widehat e^{\mathsf T} = z$ and $\rk(\widehat e) \leq r$.
+If the recovered message is the planted $s$, then $\widehat e$ equals the originally sampled error.
+For a fixed MRD generator and a fixed compatible $H$, the same construction applies directly, with no random public-basis averaging required.
+All lifting, basis sampling, and verification operations are polynomial-time linear algebra over $K$.
+\end{proof}
+
+\section{A separated and typically unique family}
+\label{sec:family}
+
+The parameter choice
+\begin{equation}
+ m = (k + 2)n,
+ \quad \ell = k + 1,
+ \quad r = n - k - 1
+ \label{eq:examplefamily}
+\end{equation}
+gives one coherent family for random codes and fixed MRD codes.
+It contains the dimension-one parameters $m = 3n,r = n - 2$ and the dimension-two parameters $m = 4n,r = n - 3$.
+Both the planted-versus-uniform separation and typical message uniqueness admit explicit counting bounds.
+
+\begin{lemma}[Rank-ball and null-membership bounds]
+\label{lem:ball}
+Let
+\[
+ C_q = \kappa_q\sum\limits_{j = 0}^{\infty}q^{-j^2}<8.
+\]
+For every $m \geq n$ and $0 \leq r \leq n$,
+\begin{equation}
+ |\Ball_r^{m,n}| \leq C_q q^{r(m + n - r)}.
+ \label{eq:ballcount}
+\end{equation}
+For every fixed full-row-rank generator $G \in K^{k \times n}$, a uniform received word $u$ satisfies
+\begin{equation}
+ \Pr\!\left(\exists s \in K^k\ \text{with }\rk(u - sG) \leq n - \ell\right)
+ \leq C_q q^{(k - \ell)m + \ell n - \ell^2}.
+ \label{eq:nullmembership}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The rank-sphere product formula gives $|\Sph_t^{m,n}| \leq \kappa_q q^{t(m + n - t)}$.
+Replacing $t = r$ by $r - j$ decreases the exponent by $j(m + n - 2r)+j^2 \geq j^2$.
+Summing these sphere bounds proves~\eqref{eq:ballcount}.
+The inequalities $\kappa_q<4$ and $\sum\limits_{j = 0}^{\infty}q^{-j^2}<2$ give $C_q<8$.
+For each fixed message, translation invariance makes $u - sG$ uniform in $K^n$.
+A union bound over the $Q^k$ messages gives $Q^k|\Ball_r^{m,n}|/Q^n$.
+Substituting $r = n - \ell$ gives~\eqref{eq:nullmembership}.
+\end{proof}
+
+\begin{proposition}[Random-code ambiguity]
+\label{prop:randomunique}
+For the random generator experiment and uniform rank-$n - \ell$ source,
+\begin{equation}
+ \Pr\!\left(\exists\widehat{s} \neq s\ \text{with }\rk(y - \widehat{s}G) \leq n - \ell\right)
+ \leq \frac{C_q}{1 - q^{-mn}}q^{(k - \ell)m + \ell n - \ell^2}.
+ \label{eq:randomambiguity}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Fix a nonzero message difference $\delta \in K^k$.
+Under the uniform full-row-rank generator distribution, $\delta G$ is uniform among nonzero words of $K^n$.
+Indeed, the right action of $\GL_n(K)$ preserves the generator distribution and acts transitively on these nonzero words.
+The random vector $\delta G$ is independent of $e$.
+Thus, conditional on any source error, the probability that $e - \delta G$ belongs to $\Ball_r^{m,n}$ is at most $|\Ball_r^{m,n}|/(Q^n - 1)$.
+Union over the $Q^k - 1$ nonzero differences and apply~\eqref{eq:ballcount}.
+The resulting upper bound is at most
+\[
+ \frac{Q^k|\Ball_r^{m,n}|}{Q^n(1 - Q^{-n})}
+ \leq \frac{C_q}{1 - q^{-mn}}q^{(k - \ell)m + \ell n - \ell^2}.
+\]
+\end{proof}
+
+\begin{proposition}[Typical uniqueness for every fixed MRD code]
+\label{prop:mrdunique}
+Let $G$ be any fixed generator satisfying~\eqref{eq:mrd}.
+For every fixed original kernel $L \subseteq \F_q^n$ of dimension $\ell$, a uniform rank-$n - \ell$ error with this kernel satisfies
+\begin{align}
+ &\Pr\!\left(\exists\delta\neq0\ \text{with }\rk(e - \delta G) \leq n - \ell\ \middle|\ \ker(e) = L\right)\notag\\
+ &\hspace{2em} \leq \frac{\gauss{n}{\ell}Q^{k - \ell}}{1 - d_r}
+ \leq \frac{\kappa_q}{1 - d_r}q^{(k - \ell)m + \ell n - \ell^2}.
+ \label{eq:mrdambiguity}
+\end{align}
+The same bound holds without conditioning on the original kernel.
+\end{proposition}
+
+\begin{proof}
+First sample $N$ uniformly in the annihilator
+\[
+ \mathcal{A}_L = \{x \in K^n \mid xb = 0\text{ for every }b \in L\}
+ = \Span_K(L^\perp).
+\]
+Its dimension over $K$ is $r = n - \ell$.
+Conditioning $N$ to have base-field rank $r$ gives exactly the uniform rank-$r$ source with kernel $L$, and this conditioning event has probability $1 - d_r$.
+
+If $\rk(N - \delta G) \leq n - \ell$ for some nonzero $\delta$, its base-field kernel contains an $\ell$-dimensional subspace $B$.
+Fix such a $B$, write $I = L\cap B$, and put $a = \dim(I)$.
+Since $N$ vanishes on $I$, consistency requires $\delta G|_I = 0$.
+The MRD generator condition gives $\operatorname{rank}_K(G|_I) = \min(a,k)$.
+For $a \geq k$ this forces $\delta = 0$, so no alternative message is possible.
+For $a<k$, exactly $Q^{k - a}-1$ nonzero message differences satisfy the consistency condition.
+
+The image of the restriction map $\mathcal{A}_L \to \operatorname{Hom}_{\F_q}(B,K)$ is exactly the space of functionals vanishing on $I$.
+To see this, extend a base-field basis of $I$ to bases of $L$ and $B$, then extend their union to a basis of $\F_q^n$.
+A $K$-valued base-field-linear functional vanishing on $L$ can take arbitrary values on the $\ell - a$ added basis vectors of $B$.
+Its restriction image is therefore a $K$-vector space of dimension $\ell - a$.
+Uniform $N$ induces the uniform distribution on that image.
+For each allowed $\delta$, its restriction $\delta G|_B$ belongs to this image, and hence
+\[
+ \Pr(N|_B = \delta G|_B) = Q^{-(\ell - a)}.
+\]
+A union bound over the allowed nonzero differences gives, for this fixed $B$,
+\[
+ (Q^{k - a}-1)Q^{-(\ell - a)}
+ = Q^{k - \ell}(1 - Q^{a - k})
+ \leq Q^{k - \ell}.
+\]
+There are $\gauss{n}{\ell}$ choices of $B$.
+Union over them and divide by $1 - d_r$ when conditioning on the original rank.
+Finally, $\gauss{n}{\ell} \leq \kappa_q q^{\ell(n - \ell)}$ proves~\eqref{eq:mrdambiguity}.
+The estimate is uniform in $L$, so averaging over the source kernel preserves it.
+\end{proof}
+
+The intersection argument is consistent with the usual unique-decoding range.
+If $2\ell - n \geq k$, every pair of $\ell$-subspaces has intersection dimension at least $k$, so no nonzero alternative is possible at all.
+This condition is exactly $2r \leq n - k$.
+
+\begin{corollary}[Search and decision on the coherent family]
+\label{cor:equivalence}
+Fix $q$ and use~\eqref{eq:examplefamily} with $k(k + 1) = O(\log(n))$ and $k + 1<n$.
+Consider either a uniform random full-row-rank generator or any fixed MRD generator of these parameters, including a Gabidulin generator.
+Polynomial-time planted-versus-uniform distinguishing with inverse-polynomial advantage, relation search with inverse-polynomial success, and planted-message search with inverse-polynomial success imply one another.
+The same equivalence holds in the syndrome formulation with compatible public bases.
+\end{corollary}
+
+\begin{proof}
+For these parameters,
+\[
+ (k - \ell)m + \ell n - \ell^2 = -n-(k + 1)^2.
+\]
+Lemma~\ref{lem:ball} therefore bounds null membership by $C_q q^{-n-(k + 1)^2}$ for either code ensemble.
+The planted message is unique except with probability at most
+\[
+ \frac{C_q}{1 - q^{-mn}}q^{-n-(k + 1)^2}
+ \quad\text{or}\quad
+ \frac{\kappa_q}{1 - d_r}q^{-n-(k + 1)^2},
+\]
+for the random and fixed-MRD ensembles respectively.
+Both are exponentially small.
+
+Distinguishing implies search by Theorem~\ref{thm:asymptotic} for random codes.
+For fixed MRD codes, $m - n = (k + 1)n$ satisfies~\eqref{eq:fixedgap} for every inverse-polynomial advantage, because $R_kZ$ is polynomial in this parameter range.
+Theorem~\ref{thm:finite} supplies both search conclusions there as well.
+Typical uniqueness also permits returning any verified list element with planted-message success at least the list-success bound minus the displayed ambiguity probability.
+
+Conversely, run a relation-search algorithm and accept precisely when its output passes the public rank verification.
+On planted inputs its acceptance probability is at least its search success.
+On null inputs acceptance is at most the null-membership probability, regardless of the algorithm's behavior.
+Thus inverse-polynomial search success yields inverse-polynomial distinguishing advantage.
+Planted-message search implies relation search directly.
+Relation search recovers the planted message except on the ambiguity event, so it also implies planted-message search in this family.
+Proposition~\ref{prop:syndrome} transfers these statements to syndrome inputs.
+\end{proof}
+
+These equivalences do not establish that any of the three tasks is hard.
+They do not supply a worst-case-to-average-case reduction or an NP-completeness statement for a randomly sampled ensemble.
+
+\section{Relation to previous research and scope}
+
+\subsection{A uniform continuation of the earlier reductions}
+
+The dimension-one note~\cite{SlaughterOne} introduced source-averaged masking with an unchanged public extension-field generator.
+The dimension-two continuation~\cite{SlaughterTwo} extracted independent equations simultaneously and used an increasing weighted telescope.
+The present argument supplies a single family indexed by the code dimension and rank deficit.
+The full-rank Fourier filter removes every frequency tuple of rank below $k$, the retained row-space labels eliminate repeated source-coupling losses, and finite interpolation inverts the filter on precisely the transient codimensions.
+At $\ell = k + 1$ the interpolation polynomial is constant, so the direct reduction is the first member of the same family.
+The coefficient bound also gives a uniform range $k\ell = O(\log(n))$, including slowly growing dimensions.
+
+The Fourier-learning foundation comes from Goldreich--Levin and Kushilevitz--Mansour~\cite{GL89,KM93}.
+Gaussian-binomial identities, divided differences, and the MRD generator characterization are standard tools, with the latter also recorded in~\cite[Lemma~8]{GXYZ25}.
+The contribution is their use in a source-averaged reduction that retains the original public $K$-generator, together with explicit distributional and complexity bounds.
+No new general Fourier-learning theorem or MRD characterization is claimed.
+
+\subsection{Comparison with existing rank-metric reductions}
+
+Chatterjee, Mu, and Vasudevan~\cite[Theorem~3.19]{CMV25} establish a search-to-decision reduction for generic random MinRank.
+Their public ensemble consists of independently sampled base-field matrices, and their predictor modifies those generators before applying Fourier recovery.
+Debris-Alazard, Gaborit, Neveu, and Ruatta~\cite[Theorem~5]{DGNR26} establish a reduction for stationary MinRank, whose public codes likewise have independently sampled base-field matrix generators.
+These results are important precedents, but their stated ensembles do not directly supply the guarantee for extension-field-constrained generators proved here.
+In particular, the base-field matrices obtained by expanding a $K$-linear code satisfy multiplication relations that independent perturbations need not preserve.
+
+Gaborit's dimension-one Gabidulin hardness theorem~\cite{Gaborit26} concerns adversarially constructed decoding instances.
+The present reduction concerns a uniform rank-sphere error and supplies no map from those worst-case instances to this source.
+It therefore gives no average-case NP-hardness consequence of that theorem.
+Likewise, commonly used quasi-cyclic and ideal ensembles require additional distributional analysis at their cryptographic parameters.
+For example, the recent ideal rank-code construction of Dyseryn and Gaborit~\cite{Dyseryn26} explicitly does not claim search-to-decision reductions for its ideal-code assumptions.
+The literature examined for this continuation did not reveal a matching theorem with the source distribution, unchanged public generator, and uniform parameter range established here.
+This is a bounded literature finding, not a publication-priority assertion.
+
+\subsection{Checking that the example avoids two familiar linearization criteria}
+
+For $m = (k + 2)n$ and $r = n - k - 1$, the annihilator-linearization condition from~\cite[Section~5.1]{GRS13},
+\[
+ n \geq (k + 1)(r + 1)-1,
+\]
+fails for each fixed positive $k$ and sufficiently large $n$.
+The MaxMinors overdetermined condition recalled in~\cite[Section~1]{Bardet23},
+\[
+ m\binom{n - k - 1}{r} \geq \binom{n}{r}-1,
+\]
+becomes $m \geq \binom{n}{k + 1}-1$ and also fails asymptotically.
+The corrected Support-Minors analysis permits a stronger check at every degree.
+
+\begin{proposition}[A limitation of the stated Support-Minors criterion]
+\label{prop:supportminors}
+Let $r = n - k - 1$ and $m<\binom{n - 1}{k + 1}$.
+For every integer $b\geq1$, the degree-$(b,1)$ equation and monomial counts in~\cite[Proposition~7]{Bardet23} fail its linearization criterion.
+In particular, this holds for every fixed $k\geq1$ and sufficiently large $n$ when $m = (k + 2)n$.
+\end{proposition}
+
+\begin{proof}
+Put $L_b = \binom{k + b - 1}{b}$.
+The additional syzygy term in equation~(14) of~\cite{Bardet23} vanishes because $\binom{n - k - 1}{r + i} = 0$ for $i\geq1$.
+The counts in its equations~(28) and~(15) therefore give
+\begin{align*}
+ \mathcal{N}_b
+ & = \sum\limits_{i = 1}^{k}\binom{n - i}{r}\binom{k + b - 1 - i}{b - 1}-L_b,\\
+ \mathcal{M}_b
+ & = L_b\left(\binom{n}{k + 1}-m\right).
+\end{align*}
+The nonnegative weights
+\[
+ w_i = \frac{\binom{k + b - 1 - i}{b - 1}}{L_b}
+\]
+sum to one by the hockey-stick identity.
+Since $\binom{n - i}{r} \leq \binom{n - 1}{k}$, it follows that
+\[
+ \frac{\mathcal{N}_b}{L_b} \leq \binom{n - 1}{k}-1.
+\]
+Pascal's identity now gives
+\[
+ \mathcal{M}_b - \mathcal{N}_b
+ \geq L_b\left(\binom{n - 1}{k + 1}-m + 1\right)\geq2.
+\]
+Thus the stated criterion $\mathcal{N}_b \geq \mathcal{M}_b - 1$ cannot hold at any such degree.
+Any additional dependencies would only reduce the available equation rank.
+For fixed positive $k$, the inequality $(k + 2)n<\binom{n - 1}{k + 1}$ holds for all sufficiently large $n$.
+\end{proof}
+
+This proposition checks the specified degree-$(b,1)$ linearization route.
+It supplies no lower bound against other decoding algorithms, other algebraic formulations, or future improvements.
+The statistical separation and typical uniqueness proved above likewise establish no computational hardness by themselves.
+
+\subsection{Impact and remaining limitations}
+
+For the stated random-code family, the theorem converts any inverse-polynomial planted-versus-uniform distinguishing advantage into inverse-polynomial search success while retaining the original code.
+It also gives the corresponding implication for each fixed MRD generator under the explicit source-coupling condition.
+The finite interpolation construction completes the fixed-$k$ extension and improves it to a uniform dimension-deficit tradeoff.
+This strengthens the connection between decoding and pseudorandomness in an extension-field-linear rank-metric ensemble.
+
+The rates in the proved polynomial family still tend to zero.
+The factor $q^{k\ell}$ in the Fourier threshold prevents the current proof from reaching positive-rate codes with linear rank deficit.
+The conservative Fourier procedure is a complexity-theoretic reduction and is not presented as a practical decoder.
+Further progress would require reducing the frequency-count loss, avoiding simultaneous invertibility over the entire original kernel, or obtaining stronger information from the distinguisher than one heavy full-rank coefficient.
+Worst-case-to-average-case reductions and the usual ideal-code parameter regimes remain separate open tasks.
+
+
+\section{Verification and reproducibility}
+\label{sec:verification}
+
+The accompanying programs test the new algebraic and distributional components on bounded examples.
+Exact rational checks cover $204$ parameter triples with $q \in \{2,3,4,5\}$, $1 \leq k \leq 6$, and $k + 1 \leq \ell \leq 12$.
+They verify the filter coefficients, M\"obius cancellation, the complete transient-matrix inverse, the explicit Newton formula, the coefficient bound, and the refined boundary term $\Xi$.
+The same program checks the sufficient finite error budget in $1{,}836$ cases using three lengths and three rational advantages for each parameter triple.
+All assertions pass.
+
+Independent Fourier checks use arbitrary bounded $\GL_3(\F_q)$-invariant functions at $(q,n) = (2,3),(2,4),(3,3)$, covering $24{,}291$ function values.
+The largest numerical projection discrepancy is below $7.2\cdot10^{-15}$.
+The quotient-dimension chain is checked exactly by enumerating $31{,}364$ matrices, conditional uniformity of the hidden labels by $13{,}877$ labeled paths, and uniform-span source updates by $24{,}291$ coefficient/mask combinations.
+
+A $[5,3]$ Gabidulin generator over $\F_{32}$ passes all $155$ base-field three-subspace restriction checks.
+All $128$ three-equation recovery trials succeed, including $64$ cases with an actual rank drop in the prefix error.
+These small examples test individual identities, and some lie outside the sufficient parameter range of the reduction theorem.
+They do not implement or benchmark the full heavy-Fourier-listing algorithm.
+The proofs establish the asymptotic claims.
+
+The source package contains the standalone manuscript, the LNCS class, both verification scripts and their recorded JSON outputs, and independent proof-audit notes.
+The scripts use Python, with NumPy required for the numerical geometry checks.
+All finite arithmetic in the algebra checks is exact except for timing and summary displays.
+
+\appendix
+\section{Fourier listing with randomized evaluations}
+\label{app:listing}
+
+For completeness, we give the randomized-evaluation form of the classical heavy-Fourier-coefficient method~\cite{GL89,KM93}.
+
+\begin{lemma}[Fourier listing]
+\label{lem:listing}
+Let $f:\F_q^N \to [0,1]$ be accessible through independent bit evaluations of mean $f(x)$.
+For $0 < \tau \leq 1$ and $0 < \eta < 1$, an algorithm returns at most $2/\tau^2$ frequencies and, with probability at least $1 - \eta$, includes every frequency $b$ satisfying $|\widehat{f}(b)| \geq \tau$.
+Its number of bit evaluations is
+\[
+ O\!\left(qN\tau^{-6}\log(qN/(\eta\tau))\right),
+\]
+and its other overhead is polynomial in these parameters.
+\end{lemma}
+
+\begin{proof}
+For a frequency prefix $c \in \F_q^j$, define the energy
+\[
+ E_c = \sum\limits_{d \in \F_q^{N - j}}|\widehat{f}(c,d)|^2.
+\]
+Splitting a query point as $(u,v)$, Parseval's identity on the suffix coordinates gives
+\begin{equation}
+ E_c = \E_{u,u',v}\!\left[f(u,v)f(u',v)
+ \operatorname{Re}\!\left(\psi((u' - u)c)\right)\right].
+ \label{eq:energy}
+\end{equation}
+Two independent bit evaluations at $(u,v)$ and $(u',v)$ give a bounded unbiased estimator of the integrand.
+Independence is required even when the query points coincide.
+Estimating an energy to additive accuracy $\tau^2/4$ takes $O(\tau^{-4}\log(qN/(\eta\tau)))$ samples by Hoeffding's inequality.
+For fixed $q$, the finitely many character values can be approximated to error $\tau^2/16$, with a corresponding adjustment of the sampling tolerance, at the same asymptotic cost.
+
+Start with the empty prefix, inspect the $q$ children of each retained prefix, and retain those with estimated energy at least $3\tau^2/4$.
+Cap each level at $\lfloor2/\tau^2\rfloor$ entries.
+Whenever all estimates are accurate, every prefix of a coefficient of magnitude at least $\tau$ survives, and every retained prefix has true energy at least $\tau^2/2$.
+The sum of all prefix energies on a level is $\E[f^2] \leq 1$, so the cap is never exceeded on this event.
+There are at most $O(qN/\tau^2)$ estimated energies.
+Fresh samples and a union bound over these adaptively selected estimates give simultaneous accuracy with probability at least $1 - \eta$.
+Multiplication of the sample cost by the number of estimates proves the stated bound.
+\end{proof}
+
+
+\begin{thebibliography}{99}
+
+\bibitem{Bardet23}
+Bardet, M., Briaud, P., Bros, M., Gaborit, P., Tillich, J.-P.:
+Revisiting Algebraic Attacks on MinRank and on the Rank Decoding Problem.
+Designs, Codes and Cryptography \textbf{91}(11), 3671--3707 (2023).
+doi:10.1007/s10623-023-01265-x.
+arXiv:2208.05471, version of 14 June 2023
+
+\bibitem{CMV25}
+Chatterjee, R., Mu, C., Vasudevan, P.N.:
+Public-Key Encryption from the MinRank Problem.
+arXiv:2510.03752 (2025)
+
+\bibitem{DGNR26}
+Debris-Alazard, T., Gaborit, P., Neveu, R., Ruatta, O.:
+A MinRank-based encryption scheme \`a la Alekhnovich-Regev.
+Cryptology ePrint Archive, Report 2025/1879, extended version.
+Accessed 17 December 2026
+
+\bibitem{Dyseryn26}
+Dyseryn, V., Gaborit, P.:
+Secret-Key and Public-Key SHE with Unlimited Ciphertexts from Random Ideal Rank Metric Codes.
+arXiv:2612.07535 (2026)
+
+\bibitem{Gaborit26}
+Gaborit, P.:
+Maximum-Likelihood Decoding of Gabidulin Codes Is NP-Hard Even in Dimension One.
+arXiv:2610.34404 (2026)
+
+\bibitem{GRS13}
+Gaborit, P., Ruatta, O., Schrek, J.:
+On the complexity of the Rank Syndrome Decoding problem.
+arXiv:1301.1026 (2013)
+
+\bibitem{GL89}
+Goldreich, O., Levin, L.A.:
+A Hard-Core Predicate for All One-Way Functions.
+In: STOC 1989, pp.\ 25--32 (1989).
+doi:10.1145/73007.73010
+
+\bibitem{GXYZ25}
+Guo, Z., Xing, C., Yuan, C., Zhang, Z.:
+Gabidulin Codes Achieve List Decoding Capacity with an Order-Optimal Column-To-Row Ratio.
+In: APPROX/RANDOM 2025, LIPIcs \textbf{353}, Article 43, pp.\ 43:1--43:20 (2025).
+doi:10.4230/LIPIcs.APPROX/RANDOM.2025.43
+
+\bibitem{KM93}
+Kushilevitz, E., Mansour, Y.:
+Learning Decision Trees Using the Fourier Spectrum.
+SIAM Journal on Computing \textbf{22}(6), 1331--1348 (1993).
+doi:10.1137/0222080
+
+\bibitem{SlaughterOne}
+Slaughter, F.J.V.:
+Search-to-Decision for Dimension-One Rank Decoding at Small Rank Deficit.
+Unpublished research note, 17 December 2026.
+Accompanying predecessor manuscript
+
+\bibitem{SlaughterTwo}
+Slaughter, F.J.V.:
+Search-to-Decision for Dimension-Two Rank Decoding via Independent Fourier Witnesses.
+Unpublished research note, 17 December 2026.
+Accompanying predecessor manuscript
+
+\end{thebibliography}
+
+\end{document}

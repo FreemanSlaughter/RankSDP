@@ -1,0 +1,1113 @@
+{
+  "status": "passed",
+  "audit_reference_date": "2026-12-17",
+  "scope": "Exhaustive component checks only; not the full search-to-decision reduction.",
+  "parameter_note": "q=2,d=2,s=2,t=1. K=F4/F8 for restrictions; K=F4 for source hashing. No m>=n requirement is used for these component lemmas.",
+  "field_moduli": {
+    "1": [
+      1,
+      1
+    ],
+    "2": [
+      1,
+      1,
+      1
+    ],
+    "3": [
+      1,
+      0,
+      1,
+      1
+    ]
+  },
+  "moduli": [
+    {
+      "name": "X^2+X+1",
+      "kind_over_F2": "irreducible",
+      "distinct_factor_degrees_over_F2": [
+        2
+      ],
+      "multiplicities": [
+        1
+      ],
+      "structural_probabilities": [
+        {
+          "dimension": 0,
+          "subspaces": 1,
+          "residue_injective_subspaces": 1,
+          "residue_failure_probability": "0",
+          "rho_formula": "0",
+          "measured_incidence_average": "0",
+          "individual_factor_incidence_totals": [
+            0
+          ]
+        },
+        {
+          "dimension": 1,
+          "subspaces": 15,
+          "residue_injective_subspaces": 15,
+          "residue_failure_probability": "0",
+          "rho_formula": "0",
+          "measured_incidence_average": "0",
+          "individual_factor_incidence_totals": [
+            0
+          ]
+        },
+        {
+          "dimension": 2,
+          "subspaces": 35,
+          "residue_injective_subspaces": 35,
+          "residue_failure_probability": "0",
+          "rho_formula": "0",
+          "measured_incidence_average": "0",
+          "individual_factor_incidence_totals": [
+            0
+          ]
+        }
+      ],
+      "frobenius_pairing": [
+        {
+          "extension_degree": 1,
+          "Q": 2,
+          "J": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "J_inverse": [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "bilinear_pairing_checks": 16,
+          "multiplication_adjoint_checks": 4,
+          "row_column_orientation_checks": 4
+        },
+        {
+          "extension_degree": 2,
+          "Q": 4,
+          "J": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "J_inverse": [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "bilinear_pairing_checks": 256,
+          "multiplication_adjoint_checks": 16,
+          "row_column_orientation_checks": 16
+        },
+        {
+          "extension_degree": 3,
+          "Q": 8,
+          "J": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "J_inverse": [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "bilinear_pairing_checks": 4096,
+          "multiplication_adjoint_checks": 64,
+          "row_column_orientation_checks": 64
+        }
+      ],
+      "restrictions": {
+        "base_specialization_rank_checks": 204,
+        "nonzero_minor_witnesses": 51,
+        "extension_restriction_rank_checks": 4080,
+        "schwartz_zippel_bounds_checked": 102,
+        "records": [
+          {
+            "extension_degree": 2,
+            "Q": 4,
+            "dimension": 0,
+            "subspaces": 1,
+            "generator_entries": 16,
+            "restriction_rank_checks": 16,
+            "good_subspaces": 1,
+            "maximum_failure_on_good_subspace": "0",
+            "schwartz_zippel_bound": "0",
+            "joint_failure_probability": "0",
+            "rho_plus_schwartz_bound": "0",
+            "subspaces_failing_for_every_generator": 0,
+            "good_failure_total": 0
+          },
+          {
+            "extension_degree": 2,
+            "Q": 4,
+            "dimension": 1,
+            "subspaces": 15,
+            "generator_entries": 16,
+            "restriction_rank_checks": 240,
+            "good_subspaces": 15,
+            "maximum_failure_on_good_subspace": "1/16",
+            "schwartz_zippel_bound": "1/4",
+            "joint_failure_probability": "1/20",
+            "rho_plus_schwartz_bound": "1/4",
+            "subspaces_failing_for_every_generator": 0,
+            "good_failure_total": 12
+          },
+          {
+            "extension_degree": 2,
+            "Q": 4,
+            "dimension": 2,
+            "subspaces": 35,
+            "generator_entries": 16,
+            "restriction_rank_checks": 560,
+            "good_subspaces": 35,
+            "maximum_failure_on_good_subspace": "7/16",
+            "schwartz_zippel_bound": "1/2",
+            "joint_failure_probability": "17/70",
+            "rho_plus_schwartz_bound": "1/2",
+            "subspaces_failing_for_every_generator": 0,
+            "good_failure_total": 136
+          },
+          {
+            "extension_degree": 3,
+            "Q": 8,
+            "dimension": 0,
+            "subspaces": 1,
+            "generator_entries": 64,
+            "restriction_rank_checks": 64,
+            "good_subspaces": 1,
+            "maximum_failure_on_good_subspace": "0",
+            "schwartz_zippel_bound": "0",
+            "joint_failure_probability": "0",
+            "rho_plus_schwartz_bound": "0",
+            "subspaces_failing_for_every_generator": 0,
+            "good_failure_total": 0
+          },
+          {
+            "extension_degree": 3,
+            "Q": 8,
+            "dimension": 1,
+            "subspaces": 15,
+            "generator_entries": 64,
+            "restriction_rank_checks": 960,
+            "good_subspaces": 15,
+            "maximum_failure_on_good_subspace": "1/64",
+            "schwartz_zippel_bound": "1/8",
+            "joint_failure_probability": "1/80",
+            "rho_plus_schwartz_bound": "1/8",
+            "subspaces_failing_for_every_generator": 0,
+            "good_failure_total": 12
+          },
+          {
+            "extension_degree": 3,
+            "Q": 8,
+            "dimension": 2,
+            "subspaces": 35,
+            "generator_entries": 64,
+            "restriction_rank_checks": 2240,
+            "good_subspaces": 35,
+            "maximum_failure_on_good_subspace": "9/64",
+            "schwartz_zippel_bound": "1/4",
+            "joint_failure_probability": "4/35",
+            "rho_plus_schwartz_bound": "1/4",
+            "subspaces_failing_for_every_generator": 0,
+            "good_failure_total": 256
+          }
+        ]
+      },
+      "hash_collisions": {
+        "K_order": 4,
+        "ring_order": 16,
+        "ring_blocks": 2,
+        "module_rank": 1,
+        "coefficient_length": 4,
+        "ideals": [
+          [
+            0
+          ],
+          [
+            0,
+            6,
+            11,
+            13
+          ],
+          [
+            0,
+            7,
+            9,
+            14
+          ],
+          [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        ],
+        "proper_ideal_sizes": [
+          1,
+          4,
+          4
+        ],
+        "sum_proper_ideal_sizes": 9,
+        "pointwise_collision_identities": 256,
+        "pointwise_generator_evaluations": 4096,
+        "source_hash_evaluations": 4096,
+        "source_pairs_enumerated": 46126,
+        "ideal_source_mass_bounds_checked": 9,
+        "spheres": [
+          {
+            "rank": 0,
+            "sphere_size": 1,
+            "source_pairs": 1,
+            "actual_average_collision": "1",
+            "collision_bound": "145/16",
+            "actual_joint_total_variation": "15/16",
+            "tv_squared_from_actual_collision_bound": "15/4",
+            "ideal_stratified_tv_squared_bound": "36",
+            "proper_ideal_strata": [
+              {
+                "ideal_size": 1,
+                "difference_in_ideal_probability": "1",
+                "uniform_source_bound": "1"
+              },
+              {
+                "ideal_size": 4,
+                "difference_in_ideal_probability": "1",
+                "uniform_source_bound": "16"
+              },
+              {
+                "ideal_size": 4,
+                "difference_in_ideal_probability": "1",
+                "uniform_source_bound": "16"
+              }
+            ]
+          },
+          {
+            "rank": 1,
+            "sphere_size": 45,
+            "source_pairs": 2025,
+            "actual_average_collision": "7/90",
+            "collision_bound": "21/80",
+            "actual_joint_total_variation": "9/64",
+            "tv_squared_from_actual_collision_bound": "11/180",
+            "ideal_stratified_tv_squared_bound": "4/5",
+            "proper_ideal_strata": [
+              {
+                "ideal_size": 1,
+                "difference_in_ideal_probability": "1/45",
+                "uniform_source_bound": "1/45"
+              },
+              {
+                "ideal_size": 4,
+                "difference_in_ideal_probability": "1/15",
+                "uniform_source_bound": "16/45"
+              },
+              {
+                "ideal_size": 4,
+                "difference_in_ideal_probability": "1/15",
+                "uniform_source_bound": "16/45"
+              }
+            ]
+          },
+          {
+            "rank": 2,
+            "sphere_size": 210,
+            "source_pairs": 44100,
+            "actual_average_collision": "929/14700",
+            "collision_bound": "59/560",
+            "actual_joint_total_variation": "61/2240",
+            "tv_squared_from_actual_collision_bound": "41/14700",
+            "ideal_stratified_tv_squared_bound": "6/35",
+            "proper_ideal_strata": [
+              {
+                "ideal_size": 1,
+                "difference_in_ideal_probability": "1/210",
+                "uniform_source_bound": "1/210"
+              },
+              {
+                "ideal_size": 4,
+                "difference_in_ideal_probability": "46/735",
+                "uniform_source_bound": "8/105"
+              },
+              {
+                "ideal_size": 4,
+                "difference_in_ideal_probability": "46/735",
+                "uniform_source_bound": "8/105"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "X^2+1",
+      "kind_over_F2": "repeated",
+      "distinct_factor_degrees_over_F2": [
+        1
+      ],
+      "multiplicities": [
+        2
+      ],
+      "structural_probabilities": [
+        {
+          "dimension": 0,
+          "subspaces": 1,
+          "residue_injective_subspaces": 1,
+          "residue_failure_probability": "0",
+          "rho_formula": "0",
+          "measured_incidence_average": "0",
+          "individual_factor_incidence_totals": [
+            0
+          ]
+        },
+        {
+          "dimension": 1,
+          "subspaces": 15,
+          "residue_injective_subspaces": 12,
+          "residue_failure_probability": "1/5",
+          "rho_formula": "1/5",
+          "measured_incidence_average": "1/5",
+          "individual_factor_incidence_totals": [
+            3
+          ]
+        },
+        {
+          "dimension": 2,
+          "subspaces": 35,
+          "residue_injective_subspaces": 16,
+          "residue_failure_probability": "19/35",
+          "rho_formula": "3/5",
+          "measured_incidence_average": "3/5",
+          "individual_factor_incidence_totals": [
+            21
+          ]
+        }
+      ],
+      "frobenius_pairing": [
+        {
+          "extension_degree": 1,
+          "Q": 2,
+          "J": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "J_inverse": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "bilinear_pairing_checks": 16,
+          "multiplication_adjoint_checks": 4,
+          "row_column_orientation_checks": 4
+        },
+        {
+          "extension_degree": 2,
+          "Q": 4,
+          "J": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "J_inverse": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "bilinear_pairing_checks": 256,
+          "multiplication_adjoint_checks": 16,
+          "row_column_orientation_checks": 16
+        },
+        {
+          "extension_degree": 3,
+          "Q": 8,
+          "J": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "J_inverse": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "bilinear_pairing_checks": 4096,
+          "multiplication_adjoint_checks": 64,
+          "row_column_orientation_checks": 64
+        }
+      ],
+      "restrictions": {
+        "base_specialization_rank_checks": 204,
+        "nonzero_minor_witnesses": 29,
+        "extension_restriction_rank_checks": 4080,
+        "schwartz_zippel_bounds_checked": 58,
+        "records": [
+          {
+            "extension_degree": 2,
+            "Q": 4,
+            "dimension": 0,
+            "subspaces": 1,
+            "generator_entries": 16,
+            "restriction_rank_checks": 16,
+            "good_subspaces": 1,
+            "maximum_failure_on_good_subspace": "0",
+            "schwartz_zippel_bound": "0",
+            "joint_failure_probability": "0",
+            "rho_plus_schwartz_bound": "0",
+            "subspaces_failing_for_every_generator": 0,
+            "good_failure_total": 0
+          },
+          {
+            "extension_degree": 2,
+            "Q": 4,
+            "dimension": 1,
+            "subspaces": 15,
+            "generator_entries": 16,
+            "restriction_rank_checks": 240,
+            "good_subspaces": 12,
+            "maximum_failure_on_good_subspace": "1/16",
+            "schwartz_zippel_bound": "1/4",
+            "joint_failure_probability": "1/15",
+            "rho_plus_schwartz_bound": "9/20",
+            "subspaces_failing_for_every_generator": 0,
+            "good_failure_total": 8
+          },
+          {
+            "extension_degree": 2,
+            "Q": 4,
+            "dimension": 2,
+            "subspaces": 35,
+            "generator_entries": 16,
+            "restriction_rank_checks": 560,
+            "good_subspaces": 16,
+            "maximum_failure_on_good_subspace": "1/4",
+            "schwartz_zippel_bound": "1/2",
+            "joint_failure_probability": "2/7",
+            "rho_plus_schwartz_bound": "11/10",
+            "subspaces_failing_for_every_generator": 1,
+            "good_failure_total": 64
+          },
+          {
+            "extension_degree": 3,
+            "Q": 8,
+            "dimension": 0,
+            "subspaces": 1,
+            "generator_entries": 64,
+            "restriction_rank_checks": 64,
+            "good_subspaces": 1,
+            "maximum_failure_on_good_subspace": "0",
+            "schwartz_zippel_bound": "0",
+            "joint_failure_probability": "0",
+            "rho_plus_schwartz_bound": "0",
+            "subspaces_failing_for_every_generator": 0,
+            "good_failure_total": 0
+          },
+          {
+            "extension_degree": 3,
+            "Q": 8,
+            "dimension": 1,
+            "subspaces": 15,
+            "generator_entries": 64,
+            "restriction_rank_checks": 960,
+            "good_subspaces": 12,
+            "maximum_failure_on_good_subspace": "1/64",
+            "schwartz_zippel_bound": "1/8",
+            "joint_failure_probability": "1/40",
+            "rho_plus_schwartz_bound": "13/40",
+            "subspaces_failing_for_every_generator": 0,
+            "good_failure_total": 8
+          },
+          {
+            "extension_degree": 3,
+            "Q": 8,
+            "dimension": 2,
+            "subspaces": 35,
+            "generator_entries": 64,
+            "restriction_rank_checks": 2240,
+            "good_subspaces": 16,
+            "maximum_failure_on_good_subspace": "1/8",
+            "schwartz_zippel_bound": "1/4",
+            "joint_failure_probability": "11/70",
+            "rho_plus_schwartz_bound": "17/20",
+            "subspaces_failing_for_every_generator": 1,
+            "good_failure_total": 128
+          }
+        ]
+      },
+      "hash_collisions": {
+        "K_order": 4,
+        "ring_order": 16,
+        "ring_blocks": 2,
+        "module_rank": 1,
+        "coefficient_length": 4,
+        "ideals": [
+          [
+            0
+          ],
+          [
+            0,
+            5,
+            10,
+            15
+          ],
+          [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        ],
+        "proper_ideal_sizes": [
+          1,
+          4
+        ],
+        "sum_proper_ideal_sizes": 5,
+        "pointwise_collision_identities": 256,
+        "pointwise_generator_evaluations": 4096,
+        "source_hash_evaluations": 4096,
+        "source_pairs_enumerated": 46126,
+        "ideal_source_mass_bounds_checked": 6,
+        "spheres": [
+          {
+            "rank": 0,
+            "sphere_size": 1,
+            "source_pairs": 1,
+            "actual_average_collision": "1",
+            "collision_bound": "81/16",
+            "actual_joint_total_variation": "15/16",
+            "tv_squared_from_actual_collision_bound": "15/4",
+            "ideal_stratified_tv_squared_bound": "20",
+            "proper_ideal_strata": [
+              {
+                "ideal_size": 1,
+                "difference_in_ideal_probability": "1",
+                "uniform_source_bound": "1"
+              },
+              {
+                "ideal_size": 4,
+                "difference_in_ideal_probability": "1",
+                "uniform_source_bound": "16"
+              }
+            ]
+          },
+          {
+            "rank": 1,
+            "sphere_size": 45,
+            "source_pairs": 2025,
+            "actual_average_collision": "11/135",
+            "collision_bound": "25/144",
+            "actual_joint_total_variation": "43/240",
+            "tv_squared_from_actual_collision_bound": "41/540",
+            "ideal_stratified_tv_squared_bound": "4/9",
+            "proper_ideal_strata": [
+              {
+                "ideal_size": 1,
+                "difference_in_ideal_probability": "1/45",
+                "uniform_source_bound": "1/45"
+              },
+              {
+                "ideal_size": 4,
+                "difference_in_ideal_probability": "1/9",
+                "uniform_source_bound": "16/45"
+              }
+            ]
+          },
+          {
+            "rank": 2,
+            "sphere_size": 210,
+            "source_pairs": 44100,
+            "actual_average_collision": "233/3675",
+            "collision_bound": "29/336",
+            "actual_joint_total_variation": "3/80",
+            "tv_squared_from_actual_collision_bound": "53/14700",
+            "ideal_stratified_tv_squared_bound": "2/21",
+            "proper_ideal_strata": [
+              {
+                "ideal_size": 1,
+                "difference_in_ideal_probability": "1/210",
+                "uniform_source_bound": "1/210"
+              },
+              {
+                "ideal_size": 4,
+                "difference_in_ideal_probability": "239/3675",
+                "uniform_source_bound": "8/105"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "X^2+X",
+      "kind_over_F2": "split",
+      "distinct_factor_degrees_over_F2": [
+        1,
+        1
+      ],
+      "multiplicities": [
+        1,
+        1
+      ],
+      "structural_probabilities": [
+        {
+          "dimension": 0,
+          "subspaces": 1,
+          "residue_injective_subspaces": 1,
+          "residue_failure_probability": "0",
+          "rho_formula": "0",
+          "measured_incidence_average": "0",
+          "individual_factor_incidence_totals": [
+            0,
+            0
+          ]
+        },
+        {
+          "dimension": 1,
+          "subspaces": 15,
+          "residue_injective_subspaces": 9,
+          "residue_failure_probability": "2/5",
+          "rho_formula": "2/5",
+          "measured_incidence_average": "2/5",
+          "individual_factor_incidence_totals": [
+            3,
+            3
+          ]
+        },
+        {
+          "dimension": 2,
+          "subspaces": 35,
+          "residue_injective_subspaces": 6,
+          "residue_failure_probability": "29/35",
+          "rho_formula": "6/5",
+          "measured_incidence_average": "6/5",
+          "individual_factor_incidence_totals": [
+            21,
+            21
+          ]
+        }
+      ],
+      "frobenius_pairing": [
+        {
+          "extension_degree": 1,
+          "Q": 2,
+          "J": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "J_inverse": [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "bilinear_pairing_checks": 16,
+          "multiplication_adjoint_checks": 4,
+          "row_column_orientation_checks": 4
+        },
+        {
+          "extension_degree": 2,
+          "Q": 4,
+          "J": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "J_inverse": [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "bilinear_pairing_checks": 256,
+          "multiplication_adjoint_checks": 16,
+          "row_column_orientation_checks": 16
+        },
+        {
+          "extension_degree": 3,
+          "Q": 8,
+          "J": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "J_inverse": [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "bilinear_pairing_checks": 4096,
+          "multiplication_adjoint_checks": 64,
+          "row_column_orientation_checks": 64
+        }
+      ],
+      "restrictions": {
+        "base_specialization_rank_checks": 204,
+        "nonzero_minor_witnesses": 16,
+        "extension_restriction_rank_checks": 4080,
+        "schwartz_zippel_bounds_checked": 32,
+        "records": [
+          {
+            "extension_degree": 2,
+            "Q": 4,
+            "dimension": 0,
+            "subspaces": 1,
+            "generator_entries": 16,
+            "restriction_rank_checks": 16,
+            "good_subspaces": 1,
+            "maximum_failure_on_good_subspace": "0",
+            "schwartz_zippel_bound": "0",
+            "joint_failure_probability": "0",
+            "rho_plus_schwartz_bound": "0",
+            "subspaces_failing_for_every_generator": 0,
+            "good_failure_total": 0
+          },
+          {
+            "extension_degree": 2,
+            "Q": 4,
+            "dimension": 1,
+            "subspaces": 15,
+            "generator_entries": 16,
+            "restriction_rank_checks": 240,
+            "good_subspaces": 9,
+            "maximum_failure_on_good_subspace": "1/16",
+            "schwartz_zippel_bound": "1/4",
+            "joint_failure_probability": "1/12",
+            "rho_plus_schwartz_bound": "13/20",
+            "subspaces_failing_for_every_generator": 0,
+            "good_failure_total": 4
+          },
+          {
+            "extension_degree": 2,
+            "Q": 4,
+            "dimension": 2,
+            "subspaces": 35,
+            "generator_entries": 16,
+            "restriction_rank_checks": 560,
+            "good_subspaces": 6,
+            "maximum_failure_on_good_subspace": "1/4",
+            "schwartz_zippel_bound": "1/2",
+            "joint_failure_probability": "23/70",
+            "rho_plus_schwartz_bound": "17/10",
+            "subspaces_failing_for_every_generator": 2,
+            "good_failure_total": 20
+          },
+          {
+            "extension_degree": 3,
+            "Q": 8,
+            "dimension": 0,
+            "subspaces": 1,
+            "generator_entries": 64,
+            "restriction_rank_checks": 64,
+            "good_subspaces": 1,
+            "maximum_failure_on_good_subspace": "0",
+            "schwartz_zippel_bound": "0",
+            "joint_failure_probability": "0",
+            "rho_plus_schwartz_bound": "0",
+            "subspaces_failing_for_every_generator": 0,
+            "good_failure_total": 0
+          },
+          {
+            "extension_degree": 3,
+            "Q": 8,
+            "dimension": 1,
+            "subspaces": 15,
+            "generator_entries": 64,
+            "restriction_rank_checks": 960,
+            "good_subspaces": 9,
+            "maximum_failure_on_good_subspace": "1/64",
+            "schwartz_zippel_bound": "1/8",
+            "joint_failure_probability": "3/80",
+            "rho_plus_schwartz_bound": "21/40",
+            "subspaces_failing_for_every_generator": 0,
+            "good_failure_total": 4
+          },
+          {
+            "extension_degree": 3,
+            "Q": 8,
+            "dimension": 2,
+            "subspaces": 35,
+            "generator_entries": 64,
+            "restriction_rank_checks": 2240,
+            "good_subspaces": 6,
+            "maximum_failure_on_good_subspace": "1/8",
+            "schwartz_zippel_bound": "1/4",
+            "joint_failure_probability": "1/5",
+            "rho_plus_schwartz_bound": "29/20",
+            "subspaces_failing_for_every_generator": 2,
+            "good_failure_total": 44
+          }
+        ]
+      },
+      "hash_collisions": {
+        "K_order": 4,
+        "ring_order": 16,
+        "ring_blocks": 2,
+        "module_rank": 1,
+        "coefficient_length": 4,
+        "ideals": [
+          [
+            0
+          ],
+          [
+            0,
+            4,
+            8,
+            12
+          ],
+          [
+            0,
+            5,
+            10,
+            15
+          ],
+          [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        ],
+        "proper_ideal_sizes": [
+          1,
+          4,
+          4
+        ],
+        "sum_proper_ideal_sizes": 9,
+        "pointwise_collision_identities": 256,
+        "pointwise_generator_evaluations": 4096,
+        "source_hash_evaluations": 4096,
+        "source_pairs_enumerated": 46126,
+        "ideal_source_mass_bounds_checked": 9,
+        "spheres": [
+          {
+            "rank": 0,
+            "sphere_size": 1,
+            "source_pairs": 1,
+            "actual_average_collision": "1",
+            "collision_bound": "145/16",
+            "actual_joint_total_variation": "15/16",
+            "tv_squared_from_actual_collision_bound": "15/4",
+            "ideal_stratified_tv_squared_bound": "36",
+            "proper_ideal_strata": [
+              {
+                "ideal_size": 1,
+                "difference_in_ideal_probability": "1",
+                "uniform_source_bound": "1"
+              },
+              {
+                "ideal_size": 4,
+                "difference_in_ideal_probability": "1",
+                "uniform_source_bound": "16"
+              },
+              {
+                "ideal_size": 4,
+                "difference_in_ideal_probability": "1",
+                "uniform_source_bound": "16"
+              }
+            ]
+          },
+          {
+            "rank": 1,
+            "sphere_size": 45,
+            "source_pairs": 2025,
+            "actual_average_collision": "23/270",
+            "collision_bound": "21/80",
+            "actual_joint_total_variation": "209/960",
+            "tv_squared_from_actual_collision_bound": "49/540",
+            "ideal_stratified_tv_squared_bound": "4/5",
+            "proper_ideal_strata": [
+              {
+                "ideal_size": 1,
+                "difference_in_ideal_probability": "1/45",
+                "uniform_source_bound": "1/45"
+              },
+              {
+                "ideal_size": 4,
+                "difference_in_ideal_probability": "1/9",
+                "uniform_source_bound": "16/45"
+              },
+              {
+                "ideal_size": 4,
+                "difference_in_ideal_probability": "1/9",
+                "uniform_source_bound": "16/45"
+              }
+            ]
+          },
+          {
+            "rank": 2,
+            "sphere_size": 210,
+            "source_pairs": 44100,
+            "actual_average_collision": "187/2940",
+            "collision_bound": "59/560",
+            "actual_joint_total_variation": "107/2240",
+            "tv_squared_from_actual_collision_bound": "13/2940",
+            "ideal_stratified_tv_squared_bound": "6/35",
+            "proper_ideal_strata": [
+              {
+                "ideal_size": 1,
+                "difference_in_ideal_probability": "1/210",
+                "uniform_source_bound": "1/210"
+              },
+              {
+                "ideal_size": 4,
+                "difference_in_ideal_probability": "239/3675",
+                "uniform_source_bound": "8/105"
+              },
+              {
+                "ideal_size": 4,
+                "difference_in_ideal_probability": "239/3675",
+                "uniform_source_bound": "8/105"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "totals": {
+    "distinct_base_subspaces_per_modulus": 51,
+    "modulus_subspace_cases": 153,
+    "rho_probability_cases": 9,
+    "base_specialization_rank_checks": 612,
+    "nonzero_minor_witnesses": 96,
+    "extension_restriction_rank_checks": 12240,
+    "schwartz_zippel_bounds_checked": 192,
+    "bilinear_pairing_checks": 13104,
+    "multiplication_adjoint_checks": 252,
+    "row_column_orientation_checks": 252,
+    "pointwise_collision_identities": 768,
+    "pointwise_generator_evaluations": 12288,
+    "source_hash_evaluations": 12288,
+    "source_pairs_enumerated": 138378,
+    "ideal_source_mass_bounds_checked": 24,
+    "exact_rank_sphere_cases": 9
+  },
+  "elapsed_seconds": 0.891964
+}

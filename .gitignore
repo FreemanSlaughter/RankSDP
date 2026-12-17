@@ -1,0 +1,13 @@
+/build/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.DS_Store
+*.aux
+*.log
+*.out
+*.toc
+*.fdb_latexmk
+*.fls
+*.synctex.gz

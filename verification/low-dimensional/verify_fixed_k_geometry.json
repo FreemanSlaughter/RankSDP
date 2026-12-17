@@ -1,0 +1,286 @@
+{
+  "scope": "Finite proof-component checks only. No full search-to-decision reduction is implemented.",
+  "rank_three_projection": [
+    {
+      "q": 2,
+      "n": 3,
+      "k": 3,
+      "function_domain_size": 512,
+      "distinct_row_spaces": 16,
+      "gl_generators_checked": 8,
+      "invariance_error": 0.0,
+      "profiles": [
+        {
+          "label_dimension": 0,
+          "frequency_count": 168,
+          "projection_error": 1.6653345369377348e-15
+        },
+        {
+          "label_dimension": 1,
+          "frequency_count": 0,
+          "projection_error": 8.881784197001252e-16
+        },
+        {
+          "label_dimension": 2,
+          "frequency_count": 0,
+          "projection_error": 1.7763568394002505e-15
+        },
+        {
+          "label_dimension": 3,
+          "frequency_count": 0,
+          "projection_error": 0.0
+        }
+      ]
+    },
+    {
+      "q": 2,
+      "n": 4,
+      "k": 3,
+      "function_domain_size": 4096,
+      "distinct_row_spaces": 66,
+      "gl_generators_checked": 8,
+      "invariance_error": 0.0,
+      "profiles": [
+        {
+          "label_dimension": 0,
+          "frequency_count": 2520,
+          "projection_error": 2.220446049250313e-16
+        },
+        {
+          "label_dimension": 1,
+          "frequency_count": 168,
+          "projection_error": 3.3306690738754696e-16
+        },
+        {
+          "label_dimension": 2,
+          "frequency_count": 0,
+          "projection_error": 1.7763568394002505e-15
+        },
+        {
+          "label_dimension": 3,
+          "frequency_count": 0,
+          "projection_error": 8.881784197001252e-16
+        },
+        {
+          "label_dimension": 4,
+          "frequency_count": 0,
+          "projection_error": 0.0
+        }
+      ]
+    },
+    {
+      "q": 3,
+      "n": 3,
+      "k": 3,
+      "function_domain_size": 19683,
+      "distinct_row_spaces": 28,
+      "gl_generators_checked": 9,
+      "invariance_error": 0.0,
+      "profiles": [
+        {
+          "label_dimension": 0,
+          "frequency_count": 11232,
+          "projection_error": 1.7763568394002505e-15
+        },
+        {
+          "label_dimension": 1,
+          "frequency_count": 0,
+          "projection_error": 3.552713678800501e-15
+        },
+        {
+          "label_dimension": 2,
+          "frequency_count": 0,
+          "projection_error": 7.105427357601002e-15
+        },
+        {
+          "label_dimension": 3,
+          "frequency_count": 0,
+          "projection_error": 0.0
+        }
+      ]
+    }
+  ],
+  "exact_quotient_chain": [
+    {
+      "q": 2,
+      "ell": 4,
+      "steps": 3,
+      "matrices_enumerated": 4096,
+      "exact_codimension_distribution": {
+        "1": "315/512",
+        "2": "735/2048",
+        "3": "105/4096",
+        "4": "1/4096"
+      },
+      "rank_three_endpoint_tail": "1/4096",
+      "union_bound": "1/4096"
+    },
+    {
+      "q": 2,
+      "ell": 5,
+      "steps": 2,
+      "matrices_enumerated": 1024,
+      "exact_codimension_distribution": {
+        "3": "465/512",
+        "4": "93/1024",
+        "5": "1/1024"
+      },
+      "rank_three_endpoint_tail": "47/512",
+      "union_bound": "31/256"
+    },
+    {
+      "q": 3,
+      "ell": 4,
+      "steps": 2,
+      "matrices_enumerated": 6561,
+      "exact_codimension_distribution": {
+        "2": "2080/2187",
+        "3": "320/6561",
+        "4": "1/6561"
+      },
+      "rank_three_endpoint_tail": "1/6561",
+      "union_bound": "1/6561"
+    },
+    {
+      "q": 3,
+      "ell": 3,
+      "steps": 3,
+      "matrices_enumerated": 19683,
+      "exact_codimension_distribution": {
+        "0": "416/729",
+        "1": "2704/6561",
+        "2": "338/19683",
+        "3": "1/19683"
+      },
+      "rank_three_endpoint_tail": "0",
+      "union_bound": "0"
+    }
+  ],
+  "uniform_hidden_labels": [
+    {
+      "q": 2,
+      "n": 4,
+      "initial_dimension": 1,
+      "steps": 2,
+      "labeled_paths": 3840,
+      "conditional_uniformity": [
+        {
+          "dimension": 1,
+          "subspaces": 15,
+          "count_each": 4
+        },
+        {
+          "dimension": 2,
+          "subspaces": 35,
+          "count_each": 36
+        },
+        {
+          "dimension": 3,
+          "subspaces": 15,
+          "count_each": 168
+        }
+      ]
+    },
+    {
+      "q": 3,
+      "n": 3,
+      "initial_dimension": 1,
+      "steps": 2,
+      "labeled_paths": 9477,
+      "conditional_uniformity": [
+        {
+          "dimension": 1,
+          "subspaces": 13,
+          "count_each": 9
+        },
+        {
+          "dimension": 2,
+          "subspaces": 13,
+          "count_each": 288
+        },
+        {
+          "dimension": 3,
+          "subspaces": 1,
+          "count_each": 5616
+        }
+      ]
+    },
+    {
+      "q": 2,
+      "n": 4,
+      "initial_dimension": 2,
+      "steps": 1,
+      "labeled_paths": 560,
+      "conditional_uniformity": [
+        {
+          "dimension": 2,
+          "subspaces": 35,
+          "count_each": 4
+        },
+        {
+          "dimension": 3,
+          "subspaces": 15,
+          "count_each": 28
+        }
+      ]
+    }
+  ],
+  "ideal_stationarity": [
+    {
+      "q": 2,
+      "m": 3,
+      "n": 3,
+      "r": 1,
+      "coefficient_masks_enumerated": 512,
+      "conditional_uniform_support_sizes": [
+        8,
+        64
+      ],
+      "initial_source_tv_exact": "1/8"
+    },
+    {
+      "q": 2,
+      "m": 3,
+      "n": 3,
+      "r": 2,
+      "coefficient_masks_enumerated": 4096,
+      "conditional_uniform_support_sizes": [
+        64,
+        512
+      ],
+      "initial_source_tv_exact": "11/32"
+    },
+    {
+      "q": 3,
+      "m": 3,
+      "n": 3,
+      "r": 1,
+      "coefficient_masks_enumerated": 19683,
+      "conditional_uniform_support_sizes": [
+        27,
+        729
+      ],
+      "initial_source_tv_exact": "1/27"
+    }
+  ],
+  "three_equation_recovery": {
+    "q": 2,
+    "m": 5,
+    "n": 5,
+    "k": 3,
+    "field_size": 32,
+    "field_modulus_low_to_high": [
+      1,
+      0,
+      0,
+      1,
+      0,
+      1
+    ],
+    "all_k_subspace_restrictions_checked": 155,
+    "recovery_trials": 128,
+    "successful_recoveries": 128,
+    "prefix_rank_drop_cases": 64
+  },
+  "all_checks_passed": true
+}

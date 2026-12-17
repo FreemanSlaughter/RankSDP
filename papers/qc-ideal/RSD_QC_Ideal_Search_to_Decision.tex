@@ -1,0 +1,936 @@
+\documentclass[runningheads]{llncs}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{placeins}
+\makeatletter
+\@ifclassloaded{llncs}{}{%
+  \usepackage{amsthm}
+  \newtheorem{theorem}{Theorem}\newtheorem{lemma}[theorem]{Lemma}
+  \newtheorem{proposition}[theorem]{Proposition}\newtheorem{corollary}[theorem]{Corollary}
+  \theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+  \theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+  \newcommand{\institute}[1]{\gdef\@inst{#1}}\newcommand{\email}[1]{\texttt{#1}}
+  \newcommand{\titlerunning}[1]{}\newcommand{\authorrunning}[1]{}
+  \newcommand{\keywords}[1]{\par\medskip\noindent\textit{Keywords:} {\def\and{\unskip\ $\cdot$\ }#1}}
+}
+\makeatother
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\rk}{\operatorname{rk}_q}
+\newcommand{\GL}{\operatorname{GL}}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\Law}{\mathcal{L}}
+\newcommand{\Unif}{\operatorname{Unif}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\Row}{\operatorname{row}}
+\newcommand{\Col}{\operatorname{col}}
+\newcommand{\Sph}{\mathcal{S}}
+\newcommand{\Ball}{\mathcal{B}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\gauss}[2]{\genfrac{[}{]}{0pt}{}{#1}{#2}_q}
+
+\usepackage{url}
+\urlstyle{same}
+\begin{document}
+\title{Search-to-Decision for Low-Dimensional Quasi-Cyclic and Ideal Rank Codes}
+\titlerunning{Search-to-Decision for Structured Rank Codes}
+\author{Freeman J. V. Slaughter}
+\authorrunning{F. J. V. Slaughter}
+\institute{University of South Florida\\\email{fslaughter@usf.edu}}
+\maketitle
+
+\begin{abstract}
+We extend the source-averaged search-to-decision framework for low-dimensional extension-field rank codes to random free module codes over $R = \F_{q^m}[X]/(f)$, for every monic $f \in \F_q[X]$ of positive degree.
+The modulus may be reducible or have repeated factors.
+For a module of length $s$ and rank $t$, write $p = \deg(f)$, $n = sp$, and $k = tp$.
+For fixed $q$, polynomially bounded $m \geq n$, and $1 \leq k < \ell < n$ with $k\ell = O(\log(n))$, a polynomial-time distinguisher for a uniform message corrupted by a uniform rank-$(n - \ell)$ error yields polynomial-time relation search and planted-message recovery with inverse-polynomial probability.
+All oracle calls retain the original public code and its extension-field and module structure.
+The new algebraic input is a restriction lemma obtained by projecting a random error kernel to residue fields and using a Frobenius pairing to handle coefficient duality.
+An ideal-stratified collision bound supplies the extension gap required by the source coupling.
+The theorem covers ordinary quasi-cyclic moduli $X^p - 1$, including repeated-root cases, and irreducible ideal moduli, within the same low total extension-field dimension regime.
+It does not cover the standard positive-rate, fixed-index parameter regime, and it does not establish average-case hardness.
+\keywords{Rank syndrome decoding \and Quasi-cyclic codes \and Ideal codes \and Search-to-decision \and Finite rings}
+\end{abstract}
+
+\section{The result and its scope}
+\label{sec:module-model}
+
+The preceding low-dimensional reduction~\cite{SlaughterLowDim} keeps the public generator fixed throughout its oracle computation.
+Its dependence on the generator ensemble is concentrated in two rank-restriction estimates.
+The present note proves those estimates for structured module-code ensembles and proves a statistical bound that supplies the extension gap required by the source replacement.
+The new arguments average over the actual error-kernel distribution and do not require the public code to be MRD.
+
+Fix a prime power $q$, let $K = \F_{q^m}$, and put $Q = q^m$.
+Fix a monic polynomial $f \in \F_q[X]$ of degree $p \geq 1$ and define
+\[
+ R_0 = \F_q[X]/(f),\quad R = K[X]/(f),\quad n = sp,\quad k = tp,
+\]
+where $1 \leq t < s$.
+Throughout, each ring element is expanded in the coefficient basis $1,X,\ldots,X^{p - 1}$.
+The symbol $k$ denotes the dimension over $K$, while $t$ denotes the module rank.
+Assume
+\begin{equation}
+ 1 \leq k < \ell < n \leq m,\quad r = n - \ell.
+ \label{eq:module-parameters}
+\end{equation}
+The rank of a vector in $K^n$ is the dimension over $\F_q$ of the span of its coordinates.
+Write $\Sph_r^{m,n}$ for the exact-rank sphere and $\Ball_r^{m,n}$ for the rank-at-most-$r$ ball.
+
+\begin{definition}[Systematic ensemble]
+Choose $A$ uniformly in $R^{t \times (s - t)}$ and let
+\[
+ C_A = \{(u,uA) \mid u \in R^t\} \subseteq R^s.
+\]
+Let $G_A \in K^{k \times n}$ be the coefficient expansion of its canonical generator $[I_t \mid A]$.
+The planted experiment samples independent uniform $a \in K^k$ and $e \in \Sph_r^{m,n}$ and publishes $(G_A,y)$, where $y = aG_A + e$.
+The null experiment publishes $(G_A,z)$ with independent uniform $z \in K^n$.
+\end{definition}
+
+The expanded generator has full row rank for every $A$.
+An oracle is a total randomized bit-valued algorithm with fresh internal randomness on each call.
+Its advantage is the absolute difference between its two acceptance probabilities.
+Relation search returns any $\widehat a$ with $\rk(y - \widehat aG_A) \leq r$.
+Planted-message recovery returns the sampled $a$.
+The reduction returns a polynomial-size verified list containing $a$ with inverse-polynomial probability.
+Uniform selection from this list gives planted-message recovery with inverse-polynomial probability, without assuming uniqueness.
+
+\begin{theorem}[Arbitrary-modulus systematic family]
+\label{thm:module-main}
+Fix $q$ and let the parameters and modulus vary with $n$, subject to~\eqref{eq:module-parameters}, polynomially bounded $m$, and $k\ell = O(\log(n))$.
+For every monic base-field modulus $f$, a polynomial-time distinguisher for the systematic module ensemble with inverse-polynomial advantage yields randomized polynomial-time relation search and planted-message recovery with inverse-polynomial success.
+Every oracle call keeps the original generator unchanged.
+The conclusion also holds for the corresponding systematic syndrome experiment, with the original parity map unchanged.
+\end{theorem}
+
+Polynomial time and nonnegligible success refer to the indicated parameter sequence, and the reduction may be supplied an inverse-polynomial lower bound on the oracle advantage.
+The field $K$ and the modulus are represented explicitly, and the cost of field arithmetic is included in the polynomial overhead.
+The theorem includes $f = X^p - 1$ in every characteristic, so repeated-root quasi-cyclic codes are included.
+It also includes base-field irreducible $f$, whether or not $f$ remains irreducible over $K$.
+An extension to uniform free submodule ensembles is proved below.
+
+The quantifier over moduli does not remove the dimension restriction.
+Since $k = tp$ and $\ell > k$, the polynomial regime implies $k = O(\sqrt{\log(n)})$ and $p \leq k$.
+Consequently, $s = n/p$ grows with $n$.
+For fixed index $s$ and positive module rank $t$, one instead has $k = (t/s)n$ and $k\ell = \Omega(n^2)$.
+The theorem therefore does not give a polynomial-time reduction for that standard positive-rate regime.
+It concerns uniformly sampled free module codes, not arbitrary fixed structured codes or all possible nonfree submodule types.
+
+\section{An ensemble transfer principle}
+\label{sec:transfer}
+
+We isolate the part of the preceding reduction~\cite{SlaughterLowDim} needed here.
+The generator ensemble consists of full-row-rank $G \in K^{k \times n}$ and is independent of the error and message.
+For $0 \leq c \leq k$, let $L_c$ be a uniform $c$-space in $\F_q^n$, independent of $G$, and let $B_c$ be a column-basis matrix.
+Suppose
+\begin{equation}
+ \Pr_{G,L_c}\bigl(\operatorname{rank}_K(GB_c) < c\bigr) \leq \eta.
+ \label{eq:eta-hypothesis}
+\end{equation}
+For an independent uniform $\ell$-space $L$, suppose also that
+\begin{equation}
+ \Pr_{G,L}\bigl(\exists B \leq L\text{ with }\dim(B) = k
+ \text{ and }\operatorname{rank}_K(G|_B) < k\bigr) \leq \beta.
+ \label{eq:beta-hypothesis}
+\end{equation}
+Both conditions are source averages.
+No pointwise rank guarantee for every ambient subspace and no symmetry of the generator ensemble is assumed.
+
+Define
+\begin{align}
+ P_k(z) & = \prod_{i = 0}^{k - 1}(1 - q^i z), &
+ A_k & = \prod_{i = 0}^{k - 1}(1 + q^i), & R_k & = A_k/2,\notag\\
+ h & = \ell - k, &
+ d_{\rm src} & = \frac{q^{r - m}}{q - 1}.&&
+ \label{eq:transfer-constants}
+\end{align}
+Let $I_{k,\ell}$ be the polynomial of degree at most $h - 1$ satisfying
+\[
+ I_{k,\ell}(q^{-c}) = P_k(q^{-c})^{-1}\quad(k + 1 \leq c \leq \ell).
+\]
+Write $I_{k,\ell}(z) = \sum\limits_{j = 0}^{h - 1}w_j z^j$ and put
+\begin{equation}
+ Z = \sum_{j = 0}^{h - 1}|w_j|,\quad
+ \Xi = \sum_{u = h}^{\ell - 1}|[z^u](I_{k,\ell}(z)P_k(z))| \leq A_k Z.
+ \label{eq:transfer-norms}
+\end{equation}
+With $\kappa_q = \prod\limits_{i = 1}^{\infty}(1 - q^{-i})^{-1} < 4$ and $\chi_v = \prod\limits_{i = 2}^{v + 1}(1 - q^{-i})$, the explicit Newton formula is
+\begin{equation}
+ I_{k,\ell}(z) = \sum_{j = 0}^{h - 1}
+ \frac{\gauss{j + k - 1}{k - 1}}{\chi_{k + j}}
+ \prod_{i = 1}^{j}(z - q^{-(k + i)}).
+ \label{eq:transfer-newton}
+\end{equation}
+Consequently,
+\begin{equation}
+ 1 < Z \leq \kappa_q^3\sum_{j = 0}^{h - 1}q^{(k - 1)j},\quad
+ R_k \leq \kappa_q q^{\binom{k}{2}}.
+ \label{eq:transfer-norm-bound}
+\end{equation}
+The Gaussian coefficient is bounded by $\kappa_q q^{(k - 1)j}$, each $\chi_{k + j}^{-1}$ by $\kappa_q$, and the coefficient norm of the Newton basis product by $\kappa_q$.
+These give~\eqref{eq:transfer-norm-bound} directly from~\eqref{eq:transfer-newton}.
+
+\begin{proposition}[Finite transfer principle]
+\label{prop:transfer}
+Suppose~\eqref{eq:eta-hypothesis} and~\eqref{eq:beta-hypothesis} hold and $D$ has planted-versus-uniform advantage at least $\varepsilon > 0$.
+If
+\begin{equation}
+ d_{\rm src}(1 + A_k Z) + \Xi\eta + R_k Z\beta \leq \varepsilon/2,
+ \label{eq:transfer-budget}
+\end{equation}
+put $\tau = \varepsilon/(4Zq^{k\ell})$.
+There is a randomized oracle procedure returning at most $2/\tau^2$ distinct verified messages and containing the planted message with probability at least $\varepsilon/(8R_k Z)$.
+Uniform selection from the returned list recovers the planted message with probability at least $\varepsilon\tau^2/(16R_k Z)$.
+The number of calls to $D$ is
+\begin{equation}
+ O\!\left(qkn\tau^{-6}\log(qkn/\tau)\right),
+ \label{eq:transfer-query-cost}
+\end{equation}
+with additional expected polynomial overhead in $m,n,k,\ell,q,1/\tau$.
+Every call retains $G$.
+\end{proposition}
+
+\begin{proof}[Proof sketch and ensemble audit]
+Let $V = \Row_q(e)$ and $L = V^\perp = \ker_q(e)$.
+The label $L$ is uniform of dimension $\ell$, independently of $G$.
+Conditional on $V$, replace $e$ once by a uniform $N \in \Span_K(V)$ while retaining the original label.
+The distance of the two labeled laws is
+\[
+ d_r = 1 - \prod_{i = 0}^{r - 1}(1 - q^{i - m}) \leq d_{\rm src}.
+\]
+Add independent rank-one masks $a_i v_i$, with uniform $a_i \in K$ and $v_i \in \F_q^n$, and retain labels $U_j = V + \Span_q(v_1,\ldots,v_j)$.
+Conditional on the original label and the mask rows, the ideal error is uniform on $\Span_K(U_j)$.
+Moreover, $U_j^\perp \subseteq L$ deterministically, so every recovered label annihilator also annihilates the original error.
+The label codimension has transitions $c \to c$ with probability $q^{-c}$ and $c \to c - 1$ otherwise.
+Conditional on its dimension, the label is uniform on its Grassmannian and independent of $G$.
+This uniformity follows from the symmetry of the error and mask rows alone.
+
+For the actual received word $y_j$ after $j$ masks, use the profile
+\[
+ F_j(X) = \E_{\alpha \leftarrow K^k,D}[D(G,y_j + \alpha X)],
+ \quad X \in \F_q^{k \times n}.
+\]
+It is invariant under left multiplication of $X$ by $\GL_k(\F_q)$.
+Subspace M\"obius inversion isolates the rank-$k$ Fourier sum $W_j$ over ordered columns in $U_j^\perp$.
+Its coefficients are $c_v = (-1)^v q^{\binom{v}{2}}\gauss{k}{v}$, and $|W_j| \leq R_k$.
+The ideal-source expectation equals $\sum\limits_{v = 0}^k c_v\widetilde p_{j + v}$, where $\widetilde p_i$ is the ideal acceptance probability after $i$ masks.
+The original coupling changes this expectation by at most $A_k d_r$.
+
+If a label has codimension $c \leq k$ and $GB_c$ has rank $c$, the code surjects onto $K^n/\Span_K(U)$.
+The ideal received word is then uniform.
+Thus~\eqref{eq:eta-hypothesis} bounds the averaged ideal acceptance gap at every such codimension by $\eta$.
+The codimension transition operator has transient eigenvalues $q^{-c}$ for $k < c \leq \ell$.
+Interpolation by $I_{k,\ell}$ inverts $P_k$ on that transient subspace.
+Starting from $\ell$, the chain cannot reach $c \leq k$ in fewer than $h$ steps, giving the boundary error $\Xi\eta$.
+Consequently,
+\[
+ \left|\sum_{j = 0}^{h - 1}w_j\E[W_j] - (p_0 - p_\infty)\right|
+ \leq d_r(1 + A_k Z) + \Xi\eta.
+\]
+
+Sample $J$ with probability $|w_j|/Z$ and use the sign of $w_J$ only in the analysis.
+Discarding the event in~\eqref{eq:beta-hypothesis} costs at most $R_k\beta$ in the normalized expectation.
+Equation~\eqref{eq:transfer-budget} therefore implies
+\[
+ \Pr\bigl(\text{all original-kernel restrictions are good and }
+ |W_J| \geq \varepsilon/(4Z)\bigr)
+ \geq \varepsilon/(4R_k Z).
+\]
+At most $q^{k\ell}$ ordered frequencies occur in this sum.
+On this event, one rank-$k$ Fourier coefficient has magnitude at least $\tau$ and has all columns in the original $L$.
+The noisy Fourier-listing algorithm from~\cite[Appendix~A]{SlaughterLowDim} returns all coefficients of magnitude at least $\tau$ with probability at least $1/2$, using~\eqref{eq:transfer-query-cost} calls.
+Parseval's identity bounds the returned list by $2/\tau^2$ with the stated threshold convention.
+For each returned $B$ with invertible $GB$, compute
+\[
+ a_B = (yB)(GB)^{-1}
+\]
+using the original $y$, and retain distinct messages satisfying $\rk(y - a_B G) \leq r$.
+The good heavy frequency yields the planted $a$.
+Multiplying the two event probabilities gives the list guarantee, and uniform list selection gives the planted guarantee.
+
+All uses of the code distribution have been identified in~\eqref{eq:eta-hypothesis} and~\eqref{eq:beta-hypothesis}.
+The profile invariance uses only uniform amplitudes, and the chain uses only uniform error labels and mask rows.
+Thus no invariance or uniformity of $G$ beyond those two hypotheses is needed.
+The detailed Fourier and interpolation proofs are in~\cite{SlaughterLowDim}, included with the source package.
+\end{proof}
+
+The oracle is queried on transformations of one input instance and is allowed arbitrary behavior away from its stipulated source distributions.
+The source average proves that a fixed profile has a heavy coefficient before the listing algorithm is applied.
+It does not claim that each adaptive query is a fresh planted sample.
+Exact finite sampling has expected polynomial cost.
+In the asymptotic theorem, rejection sampling can be truncated with negligible failure to obtain strict polynomial time while retaining inverse-polynomial success.
+The losses in Proposition~\ref{prop:transfer} are $q^{O(k\ell)}\operatorname{poly}(m,n,1/\varepsilon)$ when $q$ is fixed.
+
+\section{Residue geometry for module restrictions}
+\label{sec:general-module}
+
+We prove the restriction hypotheses of Proposition~\ref{prop:transfer} for the systematic module ensemble of Section~\ref{sec:module-model}.
+The argument permits reducible moduli and repeated roots.
+
+\subsection{Residue projections and coefficient duality}
+
+Factor over the base field as $f = \prod_{i = 1}^{v}f_i^{e_i}$, where the $f_i$ are distinct monic irreducibles of degrees $d_i$.
+Let $\pi_i:R_0^s \to (\F_q[X]/(f_i))^s$ be the residue projection.
+For $0 \leq a \leq n$, define
+\begin{equation}
+ \rho_a = \frac{q^a - 1}{q - 1}
+ \sum\limits_{i = 1}^{v}\frac{q^{n - sd_i}-1}{q^n - 1}.
+ \label{eq:module-rho}
+\end{equation}
+Writing $d_{\min} = \min_i d_i$ gives
+\begin{equation}
+ \rho_a \leq \frac{v}{q - 1}q^{a - sd_{\min}}.
+ \label{eq:module-rho-simple}
+\end{equation}
+The exact value is zero when $f$ is irreducible over $\F_q$.
+
+Define $\lambda:R_0 \to \F_q$ as the coefficient of $X^{p - 1}$ in the representative of degree below $p$.
+The pairing $(a,b) \mapsto \lambda(ab)$ is nondegenerate.
+Indeed, if $a\neq0$ has degree $j$, then $\lambda(aX^{p - 1 - j})$ is its nonzero leading coefficient, with no reduction modulo $f$ required.
+Let $T$ be the Gram matrix of this pairing in the coefficient basis.
+It is symmetric and invertible over $\F_q$, and
+\[
+ \lambda(ab) = \operatorname{co}(a)T\operatorname{co}(b)^{\mathsf T}.
+\]
+For the row multiplication matrix defined by $\operatorname{co}(ca) = \operatorname{co}(c)M(a)$, associativity gives $M(a)T = TM(a)^{\mathsf T}$.
+Thus fixed block-diagonal transformations with blocks $T$ identify the coefficient-column action of $G_A$ with $\Psi_A(x,y) = x + Ay$ on $R^s \to R^t$.
+Explicitly, writing witness block $j$ as $T\operatorname{co}(z_j)^{\mathsf T}$ makes output block $i$ equal to
+\[
+ T\operatorname{co}\left(z_i + \sum\limits_{j = 1}^{s - t}A_{ij}z_{t + j}\right)^{\mathsf T}.
+\]
+These transformations preserve dimensions and uniform Grassmannian distributions.
+They analyze witness columns without altering the public generator or received word.
+
+\begin{lemma}[Residue-injective specialization]
+\label{lem:module-specialization}
+Let $B \leq R_0^s$ have dimension $c \leq k$, with every $\pi_i|_B$ injective.
+Some $A_0 \in R_0^{t \times (s - t)}$ makes $\Psi_{A_0}|_B$ injective.
+For a basis matrix of the corresponding coefficient-column space and uniform $A \in R^{t \times (s - t)}$,
+\begin{equation}
+ \Pr_A\bigl(\operatorname{rank}_K(G_A B)<c\bigr) \leq c/Q.
+ \label{eq:module-specialization}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Sample $A_0$ uniformly over $R_0$, and fix nonzero $z = (x,y) \in B$.
+Every residue vector $\pi_i(z)$ is nonzero.
+If the coordinates of $y$ fail to generate $R_0$, some maximal ideal contains all of them.
+The residue of $x$ is nonzero there, so $x + A_0y = 0$ is impossible.
+Otherwise each uniform row of $A_0$ maps $y$ uniformly onto $R_0$.
+Independent rows give killing probability $|R_0|^{-t} = q^{-k}$.
+Each nonzero vector of $B$ is therefore killed with probability zero or $q^{-k}$.
+A union bound yields
+\[
+ \Pr\bigl(\ker(\Psi_{A_0})\cap B \neq \{0\}\bigr)
+ \leq (q^c - 1)q^{-k}<1.
+\]
+An injective specialization exists, so a $c \times c$ minor is nonzero there.
+The expanded entries are affine linear in the $pt(s - t)$ coefficients of $A$, making this minor a nonzero polynomial of total degree at most $c$.
+Uniform $A$ gives independent uniform coefficients in $K$.
+The Schwartz--Zippel bound gives vanishing probability at most $c/Q$.
+Rank failure forces that vanishing.
+\end{proof}
+
+\begin{corollary}[Irreducible moduli and generic MRD behavior]
+\label{cor:ideal-mrd}
+If $f$ is irreducible over $\F_q$, then
+\[
+ \Pr_A(C_A\text{ is not MRD})
+ \leq \frac{k}{Q}\gauss{n}{k}
+ \leq \kappa_q k q^{k(n - k)-m}.
+\]
+In particular, the failure probability is at most $\kappa_q k q^{-2n - k^2 - 1}$ when $m = (k + 2)n + 1$.
+\end{corollary}
+
+\begin{proof}
+For an irreducible base-field modulus, the only residue projection is the identity on $R_0^s$.
+Lemma~\ref{lem:module-specialization} therefore applies to every fixed base-field $k$-space.
+Union over the $\gauss{n}{k}$ such spaces gives the first inequality.
+A full-row-rank generator is MRD precisely when all these restrictions are invertible.
+Indeed, a singular restriction gives a nonzero codeword with a base-field kernel of dimension at least $k$, and conversely any word of rank at most $n - k$ supplies such a restriction.
+The Gaussian bound and the displayed value of $m$ give the remaining claims.
+\end{proof}
+
+This elementary consequence connects the ideal ensemble to the fixed-MRD version of the preceding framework.
+The arbitrary-modulus theorem below does not assume this global property, which can fail identically for reducible moduli.
+
+\begin{lemma}[Averaged image bounds]
+\label{lem:module-images}
+The systematic module ensemble satisfies averaged low-codimension uniformization and simultaneous original-kernel invertibility with
+\begin{equation}
+ \eta = \rho_k + \frac{k}{Q},
+ \quad\beta = \rho_\ell + \frac{k}{Q}\gauss{\ell}{k}.
+ \label{eq:module-errors}
+\end{equation}
+In particular, the rank-failure probability in~\eqref{eq:eta-hypothesis} is at most $\eta$.
+For uniform independent $U$ of codimension $c \leq k$ and uniform $N_U \in KU$, the joint law of $(G_A,aG_A + N_U)$ is within $\eta$ of $(G_A,u)$.
+With probability at least $1 - \beta$, every rank-$k$ witness matrix with columns in the original error kernel $L$ has invertible image under $G_A$.
+\end{lemma}
+
+\begin{proof}
+The probability that a uniform $a$-space intersects $\ker(\pi_i)$ nontrivially is bounded by the expected number of intersection lines.
+The kernel has dimension $n - sd_i$ and a fixed line lies in a uniform $a$-space with probability $(q^a - 1)/(q^n - 1)$.
+The expectation is $(q^a - 1)(q^{n - sd_i}-1)/((q - 1)(q^n - 1))$.
+Union over $i$ gives $\rho_a$.
+The coefficient-duality transformation preserves the uniform subspace distribution.
+The inequality $(q^{n - b}-1)/(q^n - 1) \leq q^{-b}$ proves~\eqref{eq:module-rho-simple}.
+
+For a basis matrix $B$ of $U^\perp$, full column rank of $G_A B$ makes the code surject onto $K^n/KU$.
+Then the sum of independent uniform code and $KU$ elements is uniform in $K^n$.
+Failure has probability at most $\rho_c + c/Q$ by Lemma~\ref{lem:module-specialization}.
+Averaging its indicator bounds total variation by the same quantity, which is at most $\eta$.
+
+The original $L$ is a uniform $\ell$-space independent of $A$, and its image under the fixed coefficient-duality transformation has the same distribution.
+Except with probability $\rho_\ell$, all residue projections are injective on this transformed space and therefore on its $k$-subspaces.
+Union over these $\gauss{\ell}{k}$ subspaces gives $\beta$.
+This simultaneous statement covers all adaptively selected witness tuples.
+\end{proof}
+
+The error and mask labels are independent of $A$.
+Conditional on its dimension, every enlarged label is uniform on its Grassmannian, even though the generator ensemble is not invariant under all base-field coordinate changes.
+The acceptance gaps in Proposition~\ref{prop:transfer} average over precisely these labels.
+Thus~\eqref{eq:module-errors} supplies both transfer hypotheses, with no pointwise assertion about every ambient subspace.
+In particular, the finite reduction holds whenever
+\begin{equation}
+ \frac{q^{n - \ell - m}}{q - 1}(1 + A_kZ)
+ +\Xi\left(\rho_k + \frac{k}{Q}\right)
+ +R_kZ\left(\rho_\ell + \frac{k}{Q}\gauss{\ell}{k}\right)
+ \leq \frac{\varepsilon}{2}.
+ \label{eq:module-budget}
+\end{equation}
+
+\section{An ideal-stratified collision bound}
+\label{sec:module-hashing}
+
+The extension gap follows from an entropy bound that accounts explicitly for zero divisors.
+Define the systematic parity map on row block vectors by
+\[
+ h_A:R^t \times R^{s - t}\longrightarrow R^{s - t},
+ \quad h_A(x,y) = y - xA.
+\]
+It is surjective and its kernel is the systematic code.
+
+\begin{lemma}[Ideal-stratified collision bound]
+\label{lem:module-hashing}
+Let $E \subseteq R^s$ be fixed and nonempty, let $e$ be uniform in $E$ independently of $A$, and set $N = |E|$ and $M = |R|^{s - t} = Q^{n - k}$.
+For independent uniform $z \in R^{s - t}$,
+\begin{equation}
+ \TV\bigl(\Law(A,h_A(e)),\Law(A,z)\bigr)
+ \leq \frac{1}{2}\sqrt{
+ \frac{M}{N}\sum\limits_{J\subsetneq R}|J|^t},
+ \label{eq:module-hashing}
+\end{equation}
+where the sum runs over proper ideals and includes the zero ideal.
+\end{lemma}
+
+\begin{proof}
+For an independent copy $e'$ of $e$, write $e - e' = (x,y)$ and let $J = (x_1,\ldots,x_t)$.
+Each independent uniform column of $A$ maps $x$ uniformly onto $J$.
+Hence
+\[
+ \Pr_A\bigl(h_A(x,y) = 0\bigr) = 
+ \begin{cases}
+ |J|^{-(s - t)},&y \in J^{s - t},\\
+ 0,&y\notin J^{s - t}.
+ \end{cases}
+\]
+The case $J = R$ contributes at most $1/M$ to the collision probability.
+For a fixed proper ideal $J$, a contributing difference must belong to $J^s$.
+For each $e$, at most $|J|^s$ choices of $e'$ satisfy this condition.
+The contribution of this ideal is consequently at most
+\[
+ \frac{|J|^s}{N}|J|^{-(s - t)} = \frac{|J|^t}{N}.
+\]
+The zero ideal accounts for the diagonal collision.
+Writing $p_A$ for the conditional syndrome distribution gives
+\[
+ \mathbb E_A\left[\sum\limits_zp_A(z)^2\right]
+ \leq \frac{1}{M}+\frac{1}{N}\sum\limits_{J\subsetneq R}|J|^t.
+\]
+Cauchy--Schwarz bounds conditional total variation by
+\[
+ \frac{1}{2}\sqrt{M\left(\sum\limits_zp_A(z)^2 - \frac{1}{M}\right)}.
+\]
+Jensen's inequality proves~\eqref{eq:module-hashing}.
+\end{proof}
+
+Factor over $K$ as $f = \prod_{j = 1}^{w}g_j^{a_j}$ and define
+\[
+ b_{\min} = \min_j\deg(g_j),
+ \quad\nu = \prod_{j = 1}^{w}(a_j + 1),
+ \quad\theta = t b_{\min}.
+\]
+There are $\nu$ ideals of $R$, and every proper ideal has $K$-dimension at most $p - b_{\min}$.
+Indeed, the ideals correspond to monic divisors of $f$, and the ideal generated by a divisor of degree $d$ has dimension $p - d$.
+Also $2 \leq \nu\leq2^p$ and $1 \leq \theta \leq k<\ell$.
+It follows that
+\[
+ \sum\limits_{J\subsetneq R}|J|^t \leq (\nu-1)Q^{k - \theta}.
+\]
+
+\begin{corollary}[Module statistical distance and forced gap]
+\label{cor:module-gap}
+For the rank-sphere source,
+\begin{equation}
+ \TV\bigl(\Law(G_A,aG_A + e),\Law(G_A,u)\bigr)
+ \leq \frac{\kappa_q}{2}\sqrt{\nu-1}\,
+ q^{((\ell - \theta)m - \ell n + \ell^2)/2}.
+ \label{eq:module-entropy}
+\end{equation}
+Consequently, advantage at least $\varepsilon$ implies
+\begin{equation}
+ (\ell - \theta)(m - n) \geq \theta n - \ell^2
+ -2\log_q\left(\frac{2\sqrt{\nu-1}}{\varepsilon}\right).
+ \label{eq:module-forced-gap}
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+The sphere size is at least $\kappa_q^{-2}q^{(n - \ell)(m + \ell)}$.
+Substituting this bound into Lemma~\ref{lem:module-hashing} yields the exponent.
+For fixed $A$, a uniform message makes the noisy word uniform within its syndrome coset.
+The null word has the same conditional coset law with uniform syndrome.
+The received-word and syndrome total variations are therefore equal, including the public $A$ or its equivalent encoding $G_A$.
+This proves~\eqref{eq:module-entropy}.
+Finally, $\varepsilon \leq \TV$ and $\kappa_q/2<2$ imply~\eqref{eq:module-forced-gap} by rearrangement.
+\end{proof}
+
+If $R$ is a field, $\nu = 2$ and $\theta = k$, recovering the entropy exponent for unstructured random linear codes.
+For $p = k = t = 1$, the image bounds become $\eta = 1/Q$ and $\beta = \gauss{\ell}{1}/Q$.
+The factor $\nu-1$ excludes precisely the whole ring and includes the zero ideal.
+
+\section{Polynomial-time consequences}
+\label{sec:module-consequences}
+
+\begin{proof}[Proof of Theorem~\ref{thm:module-main}]
+Write $\varepsilon \geq n^{-c}$ for a fixed constant $c$.
+The parameter condition gives $\ell = O(\log(n))$, $k^2 = O(\log(n))$, and $p \leq k$.
+Since $\nu\leq2^p$, the terms subtracted from $\theta n$ in~\eqref{eq:module-forced-gap} are $O((\log(n))^2) = o(n)$.
+As $\theta\geq1$ and $0<\ell - \theta \leq \ell$, sufficiently large $n$ gives
+\[
+ m - n \geq \frac{\theta n}{2(\ell - \theta)} = \Omega(n/\log(n)).
+\]
+The block count is $s = n/p$, with $p \leq k = O(\sqrt{\log(n)})$.
+Since $v \leq p$ and $d_{\min}\geq1$,
+\[
+ \rho_\ell \leq \frac{p}{q - 1}q^{\ell - n/p}
+ = q^{-\Omega(n/p)}.
+\]
+The Gaussian estimate $\gauss{\ell}{k} \leq \kappa_q q^{k(\ell - k)}$ and $Q \geq q^n$ make the remaining image errors superpolynomially small.
+The source coupling is at most $q^{n - m}/(q - 1) = q^{-\Omega(n/\log(n))}$.
+Equation~\eqref{eq:transfer-norm-bound} gives $R_kZ = q^{O(k\ell)}\operatorname{poly}(\ell)$, so~\eqref{eq:module-budget} holds for sufficiently large $n$.
+The reciprocal Fourier threshold, list size, inverse success probabilities, and oracle-call count in Proposition~\ref{prop:transfer} are polynomial.
+Field arithmetic has polynomial cost because $m$ is polynomially bounded.
+
+For a systematic syndrome input $(A,z)$, choose any representative $y_0$ with $h_A(y_0) = z$, and set $y = y_0 + aG_A$ for a uniform independent message $a$.
+This samples uniformly in the syndrome coset.
+A planted syndrome therefore produces the planted received-word distribution, while a uniform syndrome produces a uniform received word.
+To evaluate a received-word profile at $w$, query the syndrome oracle on $(A,h_A(w))$.
+Every query retains the original parity map, and a verified residual $y - \widehat aG_A$ is a valid error for the input syndrome.
+The planted residual is recovered whenever the planted message in the induced received-word experiment is recovered.
+This proves the syndrome statement as well.
+\end{proof}
+
+\begin{corollary}[A coherent family of equivalences]
+\label{cor:module-equivalence}
+Suppose $\ell = k + 1$, $m = (k + 2)n + 1$, and $k(k + 1) = O(\log(n))$.
+For the systematic module ensemble, polynomial-time decision, relation search, and planted-message search are equivalent under inverse-polynomial advantage or success conventions.
+No uniqueness hypothesis is required.
+If $f$ is irreducible over $\F_q$, it remains irreducible over $K$ in this family.
+\end{corollary}
+
+\begin{proof}
+The rank-sphere formula gives $|\Sph_j^{m,n}| \leq \kappa_q q^{j(m + n - j)}$.
+Writing $j = r - h$ and using $m + n - 2r\geq0$ bounds the rank ball by $C_q q^{r(m + n - r)}$, where $C_q = \kappa_q\sum\limits_{h = 0}^{\infty}q^{-h^2}<8$.
+Hence, for every full-row-rank $G$,
+\begin{align*}
+ \Pr_{u \leftarrow K^n}\bigl(\exists a \in K^k\text{ with }
+ \rk(u - aG) \leq n - k - 1\bigr)
+ & \leq Q^{k - n}|\Ball_{n - k - 1}^{m,n}|\\
+ & \leq C_q q^{-n-(k + 1)^2 - 1}.
+\end{align*}
+Accepting exactly when a relation-search output verifies gives decision advantage at least its planted success probability minus this negligible quantity.
+Planted-message search implies relation search, and Theorem~\ref{thm:module-main} gives the remaining direction.
+Finally, $p \mid n$ implies $m\equiv1\pmod p$, so $\gcd(m,p) = 1$.
+An irreducible polynomial of degree $p$ over $\F_q$ remains irreducible over $\F_{q^m}$ under this coprimality condition.
+\end{proof}
+
+The full-dimension restriction remains essential to the established complexity guarantee.
+For fixed QC index $s$ and module rank $t$, increasing $p$ makes $k = tp$ proportional to $n$.
+Those positive-rate parameters do not satisfy $k\ell = O(\log(n))$.
+The theorem does not require global MRD behavior and does not establish NP-completeness, average-case hardness, or a worst-case-to-average-case reduction.
+
+\section{Uniform free module ensembles}
+\label{sec:free-module}
+
+The systematic presentation is convenient but not necessary.
+This section extends Theorem~\ref{thm:module-main} to a uniform free module code with a uniform module basis.
+The distinction between free direct summands and arbitrary submodules matters when the modulus has repeated factors.
+
+Sample $F$ uniformly in $R^{t \times s}$ and let $G_F \in K^{k \times n}$ be its row-generator coefficient expansion.
+Condition on $\operatorname{rank}_K(G_F) = k$.
+We call this the uniform free generator ensemble.
+The error and message are independent of this conditioning and have the distributions from Section~\ref{sec:module-model}.
+
+\begin{lemma}[The free ensemble]
+\label{lem:free-conditioning}
+The event $\operatorname{rank}_K(G_F) = k$ is equivalent to surjectivity of the module map $F \colon R^s \to R^t$ on column vectors.
+Writing $f = \prod\limits_{j = 1}^{w}g_j^{a_j}$ over $K$, with $b_j = \deg(g_j)$, its probability is
+\begin{equation}
+ \zeta_t = 
+ \prod_{j = 1}^{w}\prod_{i = 0}^{t - 1}
+ \left(1 - Q^{-b_j(s - i)}\right)
+ \geq 1 - \frac{p}{Q - 1}
+ \geq \frac{2}{3}.
+ \label{eq:free-conditioning}
+\end{equation}
+The induced code is uniform among free rank-$t$ direct summands of $R^s$.
+Conditional on that code, its module generator is a uniform ordered $R$-basis.
+\end{lemma}
+
+\begin{proof}
+Let $T_t$ and $T_s$ denote block diagonal matrices formed from the Frobenius Gram matrix of Section~\ref{sec:general-module}.
+The coefficient-column matrix of the module map $F$ is $T_t^{-1}G_F T_s$.
+Thus it has rank $k$ exactly when $G_F$ does, and full rank is equivalent to surjectivity onto the $k$-dimensional $K$-space $R^t$.
+This establishes the equivalence without identifying coefficient transpose with ring multiplication.
+
+By CRT, $R$ is a product of the finite local rings $K[X]/(g_j^{a_j})$.
+Surjectivity implies full row rank after reduction to each residue field $K[X]/(g_j)$.
+Conversely, a full row rank residue matrix has a nonzero $t \times t$ minor.
+The corresponding minor in the local ring has unit determinant, so its square submatrix is invertible and gives a right inverse for that local component.
+CRT combines the component right inverses into a right inverse over $R$.
+Surjectivity is therefore equivalent to full row rank at every residue field.
+Uniform residue matrices are independent across the distinct factors, giving the product formula in~\eqref{eq:free-conditioning}.
+
+Invertibility of the first $t \times t$ module block is sufficient for surjectivity.
+Its probability is $\prod\limits_{j = 1}^{w}\prod\limits_{i = 1}^{t}(1 - Q^{-b_j i})$.
+A union bound over these factors gives a lower bound of $1 - p/(Q - 1)$.
+Since $s \geq 2$, the parameter assumptions imply $Q \geq 2^{sp} \geq 4^p$.
+The inequality $4^p \geq 1 + 3p$ yields the finite lower bound $2/3$.
+
+A module right inverse makes the row map $R^t \to R^s$ injective and split.
+Its image is therefore a free rank-$t$ direct summand, and its rows form an ordered basis.
+Conversely, an ordered basis of any such summand gives a matrix in the conditioning event.
+Every free rank-$t$ summand has exactly $|\mathrm{GL}_t(R)|$ ordered bases.
+The conditioned uniform matrix distribution consequently induces the asserted uniform code and basis laws.
+\end{proof}
+
+This ensemble excludes nonfree submodules, even when they have the same dimension over $K$.
+The lower bound in~\eqref{eq:free-conditioning} holds for every admissible finite parameter tuple and does not require $n \geq 2k$.
+
+\begin{corollary}[Free ensemble image bounds]
+\label{cor:free-images}
+For the uniform free generator ensemble, Proposition~\ref{prop:transfer} applies with
+\begin{equation}
+ \eta = \rho_k + \frac{k}{\zeta_t Q},
+ \quad
+ \beta = \rho_\ell + \frac{k}{\zeta_t Q}\gauss{\ell}{k}.
+ \label{eq:free-image-errors}
+\end{equation}
+In particular, replacing $1/\zeta_t$ by $2$ is valid.
+\end{corollary}
+
+\begin{proof}
+Fix a $c$-space, with $c \leq k$, whose transformed residue projections are all injective.
+Lemma~\ref{lem:module-specialization} supplies a systematic specialization with restriction rank $c$.
+That matrix is also a specialization of the unrestricted module family $F$.
+Hence a $c \times c$ restriction minor is a nonzero polynomial of degree at most $c$ in the coefficient variables of $F$.
+For unconditioned uniform $F$, the failure probability is at most $c/Q$.
+Conditioning on surjectivity increases it by at most the factor $1/\zeta_t$.
+
+The source kernel remains independent of this conditioning.
+The residue-injectivity failures are therefore still bounded by $\rho_k$ and $\rho_\ell$.
+For a good original $\ell$-kernel, union over its $\gauss{\ell}{k}$ subspaces gives the simultaneous term in~\eqref{eq:free-image-errors}.
+This proves both hypotheses of Proposition~\ref{prop:transfer}.
+\end{proof}
+
+An unrestricted parity map gives the statistical bound required to make the source gap automatic.
+For this purpose, sample $H$ uniformly in $R^{(s - t) \times s}$ before conditioning.
+Let $E \subseteq R^s$ have size $N$, let $e,e'$ be independent uniform elements of $E$, and set $M = Q^{n - k}$.
+If the coordinates of $\delta = e - e'$ generate the ideal $J(\delta)$, then a uniform row of $H$ maps $\delta$ uniformly onto that ideal.
+Thus
+\begin{equation}
+ \Pr_H(H\delta = 0) = |J(\delta)|^{-(s - t)}.
+ \label{eq:free-ideal-collision}
+\end{equation}
+For every ideal $J$, counting possible $e'$ for each fixed $e$ gives $\Pr(e - e' \in J^s) \leq |J|^s/N$.
+The contribution of differences generating the whole ring is at most $1/M$.
+The contribution associated with a proper ideal $J$ is at most $|J|^t/N$.
+The same collision-to-variation argument as in Lemma~\ref{lem:module-hashing} consequently gives
+\begin{equation}
+ \TV\bigl(\Law(H,He),\Law(H,z)\bigr)
+ \leq \frac{1}{2}
+ \sqrt{\frac{Q^{n - k}}{N}\sum\limits_{J \subsetneq R}|J|^t},
+ \label{eq:free-unconditioned-hash}
+\end{equation}
+where $z$ is uniform in $R^{s - t}$ and the zero ideal is included.
+
+Let $\zeta_{s - t}$ be the probability that $H$ is surjective.
+Lemma~\ref{lem:free-conditioning}, with $t$ replaced by $s - t$, gives $\zeta_{s - t} \geq 2/3$.
+The two laws in~\eqref{eq:free-unconditioned-hash} have the same public-matrix marginal.
+Conditioning that marginal on surjectivity therefore increases total variation by at most $1/\zeta_{s - t}$.
+The kernel of a conditioned $H$ is a free rank-$t$ direct summand, uniform among such summands.
+Indeed, each summand occurs as the kernel of exactly $|\mathrm{GL}_{s - t}(R)|$ surjections onto $R^{s - t}$.
+
+For a fixed code, adding a uniform codeword to $e$ gives a uniform element inside each syndrome coset.
+Its distance from a uniform received word equals the syndrome distance.
+The conditional source law depends only on the code, so a uniform public generator basis carries no additional dependence on the error.
+It follows that
+\begin{equation}
+ \TV\bigl(\Law(G_F,aG_F + e),\Law(G_F,z)\bigr)
+ \leq \frac{1}{2\zeta_{s - t}}
+ \sqrt{\frac{Q^{n - k}}{N}\sum\limits_{J \subsetneq R}|J|^t}.
+ \label{eq:free-generator-hash}
+\end{equation}
+This statement concerns the uniform free generator ensemble, although the proof uses a parity description of the same uniform code distribution.
+
+\begin{corollary}[Search-to-decision for uniform free modules]
+\label{cor:free-module}
+Under the asymptotic assumptions of Theorem~\ref{thm:module-main}, every polynomial-time distinguisher for the uniform free generator ensemble with inverse-polynomial advantage yields polynomial-time relation search and planted-message recovery with inverse-polynomial success.
+All oracle calls retain the original generator.
+The corresponding conclusion holds for a uniformly sampled surjective module parity map, with that map retained unchanged.
+\end{corollary}
+
+\begin{proof}
+Use the same $\nu$ and $\theta$ as in Corollary~\ref{cor:module-gap}.
+For the rank sphere,~\eqref{eq:free-generator-hash} gives
+\[
+ \TV\bigl(\Law(G_F,aG_F + e),\Law(G_F,z)\bigr)
+ \leq \frac{\kappa_q\sqrt{\nu-1}}{2\zeta_{s - t}}\,
+ q^{((\ell - \theta)m - \ell n + \ell^2)/2}.
+\]
+Since $\zeta_{s - t} \geq 2/3$, the coefficient $\kappa_q/(2\zeta_{s - t})$ is below $3$.
+Advantage at least $\varepsilon$ therefore implies
+\[
+ (\ell - \theta)(m - n)
+ \geq \theta n - \ell^2
+ -2\log_q\left(\frac{3\sqrt{\nu-1}}{\varepsilon}\right).
+\]
+For inverse-polynomial $\varepsilon$ and $k\ell = O(\log(n))$, this again forces $m - n = \Omega(n/\log(n))$.
+The factors $1/\zeta_t$ in~\eqref{eq:free-image-errors} are bounded constants.
+The proof of Theorem~\ref{thm:module-main} therefore makes the finite budget in Proposition~\ref{prop:transfer} hold and gives both claimed inverse-polynomial success bounds.
+
+For a public surjective $H$, choose a compatible generator uniformly among the ordered module bases of $\ker(H)$ and retain both matrices.
+One computes an initial basis using invertible residue minors in each local component and combines the component bases by CRT.
+Multiplication by a uniform element of $\mathrm{GL}_t(R)$ then makes the basis uniform.
+Rejection sampling such an invertible matrix has acceptance probability at least $2/3$ by the square-block estimate in Lemma~\ref{lem:free-conditioning}.
+The marginal generator law is the uniform free ensemble.
+Conditional on the code, the auxiliary parity basis is independent of the error and message.
+The proof of Proposition~\ref{prop:transfer} permits such auxiliary public data, because its image estimates concern the generator and its source error independently of that extra basis.
+Sampling uniformly in the given syndrome coset and evaluating every profile through the original parity map gives the same conversion used for the systematic syndrome experiment.
+The planted residual is recovered whenever the induced planted message is recovered.
+\end{proof}
+
+If a public representation requires a uniform ordered $K$-basis of the code, independently left-multiply $G_F$ by a uniform element of $\mathrm{GL}_k(K)$.
+This produces that basis distribution, leaves restriction ranks unchanged, and maps a uniform message to a uniform message.
+The same conclusions apply, with the sampled public basis retained throughout.
+
+\section{Why module rank does not replace extension-field dimension}
+\label{sec:orbit-barrier}
+
+The reduction extracts $k = tp$ independent equations over $K$.
+It is tempting to extract only $t$ kernel vectors and use the module action to obtain the remaining equations.
+That procedure would require the original error kernel to contain whole module orbits.
+For irreducible base-field moduli, such an event has a precise and usually very small probability.
+For an actual coefficient-column kernel, first apply the inverse of the block-diagonal Frobenius-duality transformation from Section~\ref{sec:general-module}.
+The transformed kernel remains a uniform $\ell$-space, and its $R_0$-orbits describe the module action on witness columns.
+
+\begin{proposition}[Full-orbit obstruction for a uniform kernel]
+\label{prop:orbit-obstruction}
+Suppose $f$ is irreducible of degree $p$ over $\F_q$, so that $R_0 \simeq \F_{q^p}$.
+Let $L$ be a uniform $\ell$-dimensional base-field subspace of $R_0^s$, with $n = sp$ and $r = n - \ell$.
+If $\ell < p$, the space $L$ contains no nonzero $R_0$-submodule.
+If $\ell \geq p$, then
+\begin{align}
+ \Pr(\exists z \neq 0\text{ with }R_0 z \subseteq L)
+ & \leq \frac{q^n - 1}{q^p - 1}
+     \prod_{i = 0}^{p - 1}\frac{q^\ell - q^i}{q^n - q^i}\notag\\
+ & \leq \frac{q^{n - p - pr}}{1 - q^{-p}}.
+ \label{eq:orbit-obstruction}
+\end{align}
+\end{proposition}
+
+\begin{proof}
+There are $(q^n - 1)/(q^p - 1)$ one-dimensional $R_0$-subspaces of $R_0^s$.
+Each has base-field dimension $p$.
+For any fixed such subspace $E$, double counting pairs $(E,L)$ gives
+\[
+ \Pr(E \subseteq L)
+ = \frac{\gauss{n - p}{\ell - p}}{\gauss{n}{\ell}}
+ = \prod_{i = 0}^{p - 1}\frac{q^\ell - q^i}{q^n - q^i}
+ \leq q^{-pr}.
+\]
+Every nonzero $R_0$-submodule contains a one-dimensional $R_0$-subspace.
+A union bound and $(q^n - 1)/(q^p - 1) \leq q^{n - p}/(1 - q^{-p})$ prove the claim.
+\end{proof}
+
+For fixed index $s$, one has $p = n/s$.
+If $r \geq c n$ for a positive constant $c$, the exponent in~\eqref{eq:orbit-obstruction} is at most $-c n^2/s + n$.
+Thus a uniform error kernel almost surely contains no complete nonzero module orbit in this regime.
+The fact that the code is invariant under the companion action does not imply that the error kernel is invariant under that action.
+This rules out the direct orbit-completion step just described.
+It is not an impossibility result for other module reductions.
+
+The main unresolved direction is a recovery mechanism whose loss depends on substantially fewer than $k\ell$ base-field degrees of freedom while tolerating these noninvariant error kernels.
+Other directions include nonfree module types, nonuniform error supports, and the blockwise or correlated sources used by particular constructions.
+Each requires a new source analysis.
+The present restriction and collision lemmas isolate those issues from the extension-field-preserving Fourier reduction.
+
+\section{Relation to prior work and scope}
+\label{sec:structured-context}
+
+The structured ensembles considered here consist of systematic free modules or uniform free direct summands over $R = K[X]/(f)$, where $K = \mathbb{F}_{q^m}$ and $f \in \mathbb{F}_q[X]$ is monic of degree $p$.
+A module of rank $t$ in $R^s$ has length $n = sp$ and dimension $k = tp$ over $K$.
+The polynomial-time condition concerns $k\ell$, with this extension-field dimension $k$, and cannot be replaced by a condition on the module rank alone.
+In particular, $1 \leq k < \ell$ and $k\ell = O(\log(n))$ imply $k = O(\sqrt{\log(n)})$ and $p = O(\sqrt{\log(n)})$.
+The result therefore concerns increasing-index families and does not cover the usual fixed-index, positive-rate ideal-code parameters.
+
+\paragraph{Comparison with generic MinRank.}
+Chatterjee, Mu, and Vasudevan give a search-to-decision reduction for generic random MinRank over a base field of polynomial cardinality~\cite{QCCMV25}.
+Their proof perturbs independently sampled matrix generators by adding multiples of a fresh base-field matrix.
+Debris-Alazard, Gaborit, Neveu, and Ruatta give a corresponding reduction for stationary MinRank, again using uniformly sampled base-field matrix data~\cite{QCDGNR}.
+The base-field matrices obtained by expanding a $K$-linear code satisfy additional multiplication relations.
+The generic perturbations do not preserve those relations or the ideal-module ensemble.
+Consequently these results do not directly imply the reduction proved here.
+
+\paragraph{Comparison with function-field reductions.}
+Structured-code search-to-decision reductions already exist in the function-field framework of Bombar, Couvreur, and Debris-Alazard~\cite{QCBCD22}.
+Their Theorem~3.10 uses fresh-sample access, an unramified modulus, and an error law invariant under the relevant Galois action.
+Its runtime contains the residue-field cardinality $q_0^{a\deg(Q)}$, where $\mathbb{F}_{q_0}$ is the constant field and $a$ is the inertia degree.
+The module extension adds a factor equal to the module rank but retains this enumeration.
+Any residue field of a nonzero $K$-algebra contains $K$, so this direct approach requires enumerating at least $q^m$ elements for the present ideal algebra.
+Repeated-root quotients also fall outside that theorem's unramified hypothesis.
+The present argument instead averages over the hidden rank-error kernel while retaining the original code in each oracle call.
+
+\paragraph{Rank geometry of structured codes.}
+The distinction between pointwise restrictions and source-averaged restrictions is essential.
+Berhuy and Molina show that a proper MRD code invariant under a base-field endomorphism can exist only when the endomorphism's minimal polynomial is a power of a single irreducible polynomial~\cite[Theorem~3.25]{QCBM26}.
+For a semisimple quasi-cyclic shift with $p > 1$, the polynomial $X^p - 1$ has at least two distinct irreducible factors, so the MRD specialization cannot apply.
+Their generalized-rank-weight analysis, extending work of Lim and Oggier~\cite{QCLO24}, already establishes the relevant deterministic obstruction.
+The contribution here is the probabilistic restriction analysis under the actual source distribution, which can remain favorable despite such exceptional restrictions.
+The obstruction itself is not new.
+
+\paragraph{Relation to ideal rank-decoding assumptions.}
+The second-round RQC specification uses ideal codes with an irreducible base-field modulus, chosen to avoid folding attacks, and defines an ideal RSD distribution with a uniform whole-vector error of prescribed rank~\cite{QCRQC20}.
+Irreducibility over $\mathbb{F}_q$ does not imply irreducibility over $K$.
+An irreducible polynomial of degree $p$ over $\mathbb{F}_q$ splits into $\gcd(m,p)$ factors over $K$, each of degree $p/\gcd(m,p)$.
+The field-algebra setting used by Dyseryn and Gaborit imposes $\gcd(m,p) = 1$ explicitly~\cite[Lemma~2.4]{QCDyseryn26}.
+Their work also distinguishes ideal RSD, correlated ideal shifts, support learning, and independent block-support errors, and makes no search-to-decision claim~\cite[Remark~2.14]{QCDyseryn26}.
+The theorem here addresses the single-instance whole-vector source and does not automatically establish these other assumptions or their cryptographic parameter choices.
+
+\paragraph{Algorithmic and complexity qualifications.}
+Small module degree does not make message enumeration polynomial: the message space has cardinality $|R|^t = q^{mk}$, and $m$ grows with the input parameters.
+The degree-one case already includes the underlying unstructured extension-linear ensemble.
+For the coherent family $m = (k + 2)n + 1$ and $r = n - k - 1$, the published OJ1 estimate has parameter $N = r$ and enumeration factor $q^{(r - 1)(k + 2)}$~\cite[Section~3.1.2]{QCEVV26}.
+Thus this relevant small-dimension decoding method does not give a polynomial trivialization of that family.
+This comparison is an algorithm-specific estimate, not a lower bound, and efficient average-case decoding at other parameters is not excluded.
+The reduction produces a polynomial-size verified list containing the planted message with inverse-polynomial probability.
+Uniform selection from that list gives inverse-polynomial planted-message recovery without a uniqueness assumption.
+Uniqueness would instead be needed to identify every valid relation witness with the planted message.
+Neither this result nor the earlier worst-case NP-hardness theorem for dimension-one Gabidulin decoding~\cite{QCGaborit26} establishes average-case NP-hardness or a worst-case-to-average-case reduction for the structured distribution.
+
+\paragraph{Novelty claim.}
+The contribution is a parameter-restricted search-to-decision framework for systematic free ideal-module ensembles over arbitrary monic moduli, including quasi-cyclic and repeated-root cases, under a source-averaged analysis that preserves the extension-field code.
+This should not be described as resolving general ideal RSD at positive rate.
+A literature review completed on 17 December 2026 did not identify an earlier theorem implying this combination of ensemble, source, and parameter guarantees.
+
+\section{Verification and remaining limitations}
+\label{sec:module-verification}
+
+The accompanying standalone Python program checks the new algebraic and probabilistic components using exact finite arithmetic.
+It covers $f = X^2 + X + 1$, $f = X^2 + 1$, and $f = X^2 + X$ over $\F_2$, representing irreducible, repeated-root, and split moduli.
+Restriction experiments use both $\F_4$ and $\F_8$.
+All $51$ base-field subspaces of $\F_2^4$ of dimensions $0$, $1$, and $2$ are examined for each modulus.
+The tests establish $96$ explicit nonzero-minor witnesses, check $12{,}240$ extension-field restrictions and $192$ exact Schwartz--Zippel inequalities, and verify the Frobenius pairing and multiplication-adjoint identities.
+They also check $768$ pointwise collision laws and all exact-rank spheres in coefficient length four over $\F_4$, using $138{,}378$ source pairs.
+The reported sphere sizes are $1$, $45$, and $210$ for ranks $0$, $1$, and $2$.
+
+For two-dimensional base-field witness spaces, the measured residue-failure probabilities are $0$, $19/35$, and $29/35$ for the three listed moduli.
+The corresponding raw union bounds $\rho_2$ are $0$, $3/5$, and $6/5$.
+Thus $\rho_a$ is an upper bound, and can exceed one at small parameters.
+The calculation distinguishes the incidence expectation from the probability of a bad subspace.
+Among the tested admissible two-dimensional spaces over $\F_4$, the largest generator-restriction failure probability is $7/16$, below $k/Q = 1/2$.
+
+These finite checks support the implementation of the component identities and are not the proof of the asymptotic theorem.
+They deliberately use tiny parameters outside $m \geq n$ where appropriate, since the algebraic restriction and collision lemmas do not require that inequality.
+The program does not implement or benchmark the complete reduction.
+The accompanying proof audits separately check the ensemble transfer and the conditioning argument for uniform free submodules.
+
+The main unresolved parameter question is a polynomial reduction at fixed QC index and positive rate.
+The current theorem gives no worst-case-to-average-case reduction and supplies no evidence that random instances are NP-complete under an average-case reduction notion.
+It also does not prove that the resulting search problems are computationally hard.
+The established contribution is a reduction between explicitly defined average-case problems, with preserved public structure and quantified losses.
+
+\begin{thebibliography}{10}
+\bibitem{SlaughterLowDim}
+Slaughter, F.J.V.:
+Search-to-Decision for Low-Dimensional Extension-Field Rank Codes.
+Research manuscript, 17 December 2026.
+Included in the accompanying source package.
+% Insert these entries inside the main document's thebibliography environment.
+
+\bibitem{QCBCD22}
+Bombar, M., Couvreur, A., Debris-Alazard, T.:
+On Codes and Learning with Errors over Function Fields.
+In: CRYPTO 2022, LNCS \textbf{13508}, pp.\ 513--540 (2022).
+doi:10.1007/978-3-031-15979-4\_18.
+\url{https://opencryptology.org/2022/269/versions/20220307T195236Z.pdf}
+
+\bibitem{QCBM26}
+Berhuy, G., Molina, J.:
+On the rank weight hierarchy of $M$-codes.
+Advances in Mathematics of Communications \textbf{24}, 208--236 (2026).
+doi:10.3934/amc.2026035.
+\url{https://arxiv.org/abs/2507.00609}
+
+\bibitem{QCCMV25}
+Chatterjee, R., Mu, C., Vasudevan, P.N.:
+Public-Key Encryption from the MinRank Problem.
+arXiv:2510.03752 (2025).
+\url{https://arxiv.org/abs/2510.03752}
+
+\bibitem{QCDGNR}
+Debris-Alazard, T., Gaborit, P., Neveu, R., Ruatta, O.:
+A MinRank-based encryption scheme \`a la Alekhnovich-Regev.
+Cryptology ePrint Archive, Report 2025/1879, extended version.
+Accessed 17 December 2026.
+\url{https://opencryptology.org/2025/1879/versions/20261114T034928Z.pdf}
+
+\bibitem{QCDyseryn26}
+Dyseryn, V., Gaborit, P.:
+Secret-Key and Public-Key SHE with Unlimited Ciphertexts from Random Ideal Rank Metric Codes.
+arXiv:2612.07535, preliminary draft dated 7 December 2026.
+\url{https://arxiv.org/abs/2612.07535}
+
+\bibitem{QCEVV26}
+Esser, A., Verbel, J., Villanueva-Polanco, R.:
+Rank syndrome decoding estimator: an asymptotic and concrete analysis.
+Designs, Codes and Cryptography \textbf{94}, Article 249 (2026).
+doi:10.1007/s10623-026-01979-8.
+\url{https://link.springer.com/article/10.1007/s10623-026-01979-8}
+
+\bibitem{QCGaborit26}
+Gaborit, P.:
+Maximum-Likelihood Decoding of Gabidulin Codes Is NP-Hard Even in Dimension One.
+arXiv:2610.34404 (2026).
+\url{https://arxiv.org/abs/2610.34404}
+
+\bibitem{QCLO24}
+Lim, E., Oggier, F.:
+On the generalised rank weights of quasi-cyclic codes.
+Advances in Mathematics of Communications \textbf{18}(1), 192--205 (2024).
+doi:10.3934/amc.2022010.
+\url{https://www.aimsciences.org/article/doi/10.3934/amc.2022010}
+
+\bibitem{QCRQC20}
+Aguilar Melchor, C., Aragon, N., Bettaieb, S., Bidoux, L., Blazy, O., Bros, M., Couvreur, A., Deneuville, J.-C., Gaborit, P., Hauteville, A., Z\'emor, G.:
+Rank Quasi-Cyclic (RQC), second-round specification, updated 21 April 2020.
+\url{https://pqc-rqc.org/doc/rqc-specification_2020-04-21.pdf}
+
+\end{thebibliography}
+\end{document}

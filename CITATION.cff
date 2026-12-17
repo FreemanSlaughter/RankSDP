@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "Please cite the relevant manuscript and this repository when using the research results or verification programs."
+type: software
+title: "RankSDP: Search-to-Decision Reductions for Rank-Metric Codes"
+authors:
+  - family-names: "Slaughter"
+    given-names: "Freeman J. V."
+    affiliation: "University of South Florida"
+date-released: "2026-12-17"
+url: "https://github.com/FreemanSlaughter/RankSDP"
+repository-code: "https://github.com/FreemanSlaughter/RankSDP"
+abstract: "Research manuscripts and finite verification programs for source-averaged search-to-decision reductions for low-dimensional extension-field rank codes and free module codes over arbitrary monic base-field moduli."
+keywords:
+  - "rank-metric codes"
+  - "syndrome decoding"
+  - "search-to-decision"
+  - "quasi-cyclic codes"
+  - "ideal codes"
