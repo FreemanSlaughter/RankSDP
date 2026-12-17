@@ -26,6 +26,10 @@ PROGRAMS = (
     ("low-dimensional", "verify_fixed_k_algebra", "status", "all assertions passed"),
     ("low-dimensional", "verify_fixed_k_geometry", "all_checks_passed", True),
     ("qc-ideal", "verify_module_geometry", "status", "passed"),
+    ("extensions", "verify_fourier_sketch", "all_checks_passed", True),
+    ("extensions", "verify_interpolation_optimality", "status", "all assertions passed"),
+    ("extensions", "verify_partial_interpolation", "status", "passed"),
+    ("extensions", "verify_nonfree_modules", "status", "all finite assertions passed"),
 )
 
 
@@ -38,7 +42,7 @@ def decode_output(value: str | bytes | None) -> str:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--suite", choices=("all", "low-dimensional", "qc-ideal"), default="all",
+        "--suite", choices=("all", "low-dimensional", "qc-ideal", "extensions"), default="all",
         help="verification suite to run (default: all)",
     )
     args = parser.parse_args()

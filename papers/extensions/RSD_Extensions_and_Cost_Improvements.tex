@@ -1,0 +1,1267 @@
+\documentclass[runningheads]{llncs}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,microtype,url}
+\urlstyle{same}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\rk}{\operatorname{rk}_q}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\gauss}[2]{\genfrac{[}{]}{0pt}{}{#1}{#2}_q}
+\begin{document}
+\title{Cheaper Fourier Recovery and Nonfree Module Extensions for Rank Decoding}
+\titlerunning{Further Reductions for Rank Decoding}
+\author{Freeman J. V. Slaughter}
+\authorrunning{F. J. V. Slaughter}
+\institute{University of South Florida\\\email{fslaughter@usf.edu}}
+\maketitle
+\begin{abstract}
+We sharpen and extend the source-averaged search-to-decision framework for low-dimensional extension-field rank codes.
+A classical Goldreich--Levin sketch reduces the explicit heavy-frequency threshold dependence from $\tau^{-6}$ to $\tau^{-2}$, up to polynomial dimension factors, while preserving the verified-list guarantee.
+Recovering a block of $a$ message equations can be separated from the full dimension $k$, with exponential cost governed by $a \ell$ rather than $k \ell$.
+One-equation list recovery is polynomial for $k<\ell = O(\log(n))$, although the conditioning step needed to compose it into full decoding remains open.
+The full interpolation weights are positive and minimize the coefficient norm among all exact inverses formed from the same masking prefixes, even if only the initial codimension is inverted.
+Finally, conditional rank-sphere fiber counts and ideal-content collisions extend the full reduction to uniform orbits of base-field-defined Smith module types, including mixed annihilator lengths, repeated-root torsion, and large ambient moduli.
+The same module ensembles also satisfy the partial-recovery theorem.
+The full-search polynomial regime remains $k \ell = O(\log(n))$.
+No average-case hardness or worst-case-to-average-case reduction is established.
+\keywords{Rank decoding \and Search-to-decision \and Fourier learning \and Quasi-cyclic codes \and Nonfree modules}
+\end{abstract}
+
+\section{Setting, contributions, and provenance}
+This research continuation builds on the two accompanying manuscripts~\cite{PrevLow,PrevQC}.
+Write $K = \mathbb{F}_{q^m}$, $Q = q^m$, and identify $K^n$ with $m \times n$ matrices over $\mathbb{F}_q$ using a fixed basis.
+The source is $(G,y)$ with $y = sG + e$, an independent uniform message $s \in K^k$, and an independent error uniformly distributed on the whole-vector exact-rank sphere of rank $r = n - \ell$.
+The null experiment has the same public-generator law and an independent uniform received word.
+For fixed $q$ and polynomially bounded $m$, the existing full reduction has polynomial cost when $k \ell = O(\log(n))$.
+Every decision-oracle call in the results below retains the original generator.
+We use $\kappa_q = \prod_{i = 1}^{\infty}(1 - q^{-i})^{-1}<4$.
+
+The faster learner improves the finite cost of complete recovery.
+The smaller equation block gives a larger dimension range for partial recovery, with no claim that the correct partial constraints can be recognized or composed.
+The exact interpolation normalization identifies a sharp limitation of changing prefix weights alone.
+The module extension broadens the algebraic module types and the ambient modulus degree while keeping the full dimension low.
+Their proofs are separated to make these distinctions explicit.
+
+The Fourier-learning mechanism is classical~\cite{GL89,GLS18}, and the squarefree restriction criterion uses the classical independent-representatives theorem~\cite{Rado42}.
+The new claims concern their use and quantitative consequences in this rank-decoding framework.
+No publication-priority claim is made for the component tools or for the general idea of a structured-code search-to-decision reduction.
+The inherited reductions and earlier literature comparisons are recorded in~\cite{PrevLow,PrevQC}.
+This note was developed with substantial ChatGPT assistance in proof exploration, drafting, and computational checking.
+It has not undergone independent external peer review or formal proof verification.
+
+\section{A cheaper Fourier listing step}
+\label{sec:cheaper-fourier}
+The previous finite reduction used a conservative prefix-energy learner with threshold dependence $\tau^{-6}$.
+A classical Goldreich--Levin sketch gives a sharper implementation of that step~\cite{GL89,GLS18}.
+The required guarantee is inclusion of one fixed heavy target with constant probability, rather than simultaneous inclusion of every heavy coefficient.
+This distinction suffices for the source-averaged proof.
+No new general Fourier-learning theorem is claimed.
+
+\begin{lemma}[Stochastic Fourier sketch]
+\label{lem:fast-fourier}
+Fix a prime $p$ and let $F:\mathbb{F}_p^N \to [0,1]$ admit independent bit-valued evaluations $Y(x)$ with $\mathbb{E}[Y(x)] = F(x)$.
+For $0<\tau \leq 1$, an algorithm makes $O_p((N+1)^2\tau^{-2})$ evaluations and returns at most $8\tau^{-2}$ frequency candidates.
+Every fixed $b \in \mathbb{F}_p^N$ satisfying $|\widehat F(b)| \geq \tau$ belongs to the list with probability at least $3/4$.
+The additional arithmetic cost is $\widetilde O_p((N+1)^2\tau^{-2})$.
+The guarantee applies separately to each fixed target and does not assert simultaneous inclusion.
+\end{lemma}
+
+\begin{proof}
+Write $\omega = \exp(2\pi i/p)$ and $\widehat F(b) = \mathbb{E}_x[F(x)\omega^{-b\cdot x}]$.
+Put $\Delta_p = 2\sin(\pi/p)$ and $\eta = \Delta_p\tau/16$.
+Choose the least power $M = p^t$ satisfying
+\[
+M-1 \geq \frac{4(p-1)(N+1)}{\eta^2}.
+\]
+Sample a uniform linear map $R:\mathbb{F}_p^t \to \mathbb{F}_p^N$.
+Set $x_0 = 0$ and $x_j = e_j$ for $1 \leq j \leq N$.
+For every $j$ and nonzero $z \in \mathbb{F}_p^t$, obtain an independent evaluation $Y_j(z)$ at $x_j+Rz$.
+For all $a \in \mathbb{F}_p^t$, compute
+\begin{equation}
+S_j(a) = \frac{1}{M-1}\sum\limits_{z \neq 0}Y_j(z)\omega^{-a\cdot z}.
+\label{eq:sketch-transform}
+\end{equation}
+These are finite Fourier transforms of sampled arrays with value zero assigned at $z = 0$.
+Fix a heavy target $b$ before sampling $R$, and set $a_* = R^{\mathsf T}b$.
+For each nonzero $z$, the vector $Rz$ is uniform, giving
+\[
+\mathbb{E}[S_j(a_*)] = \omega^{b\cdot x_j}\widehat F(b).
+\]
+For noncollinear $z,z'$, their images under $R$ are independent.
+Fresh evaluation coins preserve the required independence, even if two realized input points coincide.
+There are $(p-1)(M-1)$ ordered nonzero collinear pairs, including the diagonal.
+Every summand has absolute value at most one, so
+\begin{equation}
+\mathbb{E}\left[\left|S_j(a_*)-\omega^{b\cdot x_j}\widehat F(b)\right|^2\right]
+\leq \frac{p-1}{M-1}.
+\label{eq:sketch-variance}
+\end{equation}
+Chebyshev's inequality and a union bound over $N+1$ shifts show that all estimates have error at most $\eta$ with probability at least $3/4$.
+
+Retain precisely those labels $a$ satisfying $|S_0(a)| \geq \tau/2$.
+Parseval's identity for the actual sampled array, without any probabilistic qualification, gives
+\begin{equation}
+\sum\limits_{a \in \mathbb{F}_p^t}|S_0(a)|^2
+ = \frac{M}{(M-1)^2}\sum\limits_{z \neq 0}|Y_0(z)|^2
+\leq \frac{M}{M-1} \leq 2.
+\label{eq:sketch-parseval}
+\end{equation}
+There are therefore at most $8/\tau^2$ retained labels.
+For each retained label and each $1 \leq j \leq N$, choose a value $c_j \in \mathbb{F}_p$ minimizing
+\[
+|S_j(a)-\omega^{c_j}S_0(a)|,
+\]
+breaking ties by a fixed ordering, and output the frequency $(c_1,\ldots,c_N)$.
+Duplicate frequency candidates may be removed.
+
+On the event where all target estimates have error at most $\eta$, put $A = \widehat F(b)$.
+Since $\Delta_p \leq 2$, one has $\eta \leq \tau/8$, and hence
+\[
+|S_0(a_*)| \geq |A|-\eta \geq 7\tau/8>\tau/2.
+\]
+Thus $a_*$ is retained.
+For its correct coordinate $b_j$, the comparison distance is at most $2\eta$.
+For every $c \neq b_j$, separation of the $p$th roots of unity gives
+\[
+|S_j(a_*)-\omega^cS_0(a_*)|
+\geq |\omega^{b_j}-\omega^c|\,|A|-2\eta
+\geq \Delta_p\tau-2\eta>2\eta.
+\]
+Every coordinate is therefore recovered uniquely, proving the fixed-target inclusion guarantee.
+
+The choice of the least power of $p$ gives $M = O_p((N+1)\tau^{-2})$.
+There are exactly $(N+1)(M-1)$ noisy evaluations.
+The transforms in~\eqref{eq:sketch-transform} can be computed by a tensor product of $t$ length-$p$ Fourier transforms, using $O_p((N+1)M\log(M))$ arithmetic operations.
+The values $Rz$ can be computed once and shared by all $N+1$ shifts, within the same bound.
+Coordinate decoding requires only $O_p(N\tau^{-2})$ comparisons after pruning.
+
+For bit complexity, take the input threshold $\tau$ to be rational, as it is in the decoding reduction.
+Because the samples are bits, every $(M-1)S_j(a)$ belongs to $\mathbb{Z}[\omega]$ and has an exact representation by $p-1$ integer coefficients of $O_p(\log(M))$ bits.
+The additive-group Fourier transforms use only powers of $\omega$, so they can be carried out exactly in the fixed cyclotomic field $\mathbb{Q}(\omega)$.
+Squared magnitudes and squared comparison distances belong to its fixed real subfield and can be compared with rational thresholds exactly in polynomial bit complexity in $\log(M)$ and the threshold bit length.
+One may use a fixed real algebraic representation and root isolation for these comparisons, with equality tested in the exact field representation.
+Thus numerical rounding is unnecessary, and the list bound $8/\tau^2$ holds exactly.
+The additional bit cost is the displayed arithmetic bound times a factor polynomial in $\log(M)$ and the threshold bit length, completing the proof.
+\end{proof}
+
+\paragraph{Prime-power fields.}
+Let $q = p^u$, choose an $\mathbb{F}_p$-basis $(\gamma_1,\ldots,\gamma_u)$ of $\mathbb{F}_q$, and choose its trace-dual basis $(\gamma_1^*,\ldots,\gamma_u^*)$.
+Writing input coordinates in the first basis and frequency coordinates in the dual basis identifies the pairing
+\[
+\operatorname{Tr}_{\mathbb{F}_q/\mathbb{F}_p}
+\left(\sum\limits_i b_i x_i\right)
+\]
+with the ordinary dot product on $\mathbb{F}_p^{uN_0}$.
+Apply Lemma~\ref{lem:fast-fourier} in dimension $N = uN_0$ and translate the recovered frequencies back through the dual basis.
+For fixed $q$, the constants and the factor $u$ are absorbed into the $O_q$ notation.
+This gives the required additive-character Fourier learner for profiles over $\mathbb{F}_q$.
+
+\begin{corollary}[Cost of the complete decoding reduction]
+\label{cor:full-cost}
+Use the code-preserving finite reduction and its generator estimates from~\cite{PrevLow,PrevQC}.
+Let $k$ be the full dimension over $K = \mathbb{F}_{q^m}$, let $r = n - \ell$, put $A_k = 2R_k = \prod_{i = 0}^{k-1}(1 + q^i)$, and let $Z$ and $\Xi$ be its interpolation and boundary norms.
+Assume $1 \leq k<\ell<n \leq m$ and fixed $q$.
+Let $d$ bound the initial labeled-source coupling error, let $\eta_G$ bound low-codimension nonuniformity, and let $\beta$ bound failure of the simultaneous image-rank event.
+Suppose a distinguisher has advantage at least $\varepsilon$ and the same finite budget holds:
+\begin{equation}
+d(1+A_k Z)+\Xi\eta_G+R_kZ\beta \leq \frac{\varepsilon}{2}.
+\label{eq:full-cost-budget}
+\end{equation}
+Set
+\[
+\tau = \frac{\varepsilon}{4Zq^{k \ell}}.
+\]
+Replacing the earlier Fourier-listing routine by Lemma~\ref{lem:fast-fourier} returns a verified list of at most $8/\tau^2$ messages, containing the planted message with probability at least $\varepsilon/(8R_kZ)$.
+Uniform selection from a nonempty list recovers the planted message with probability at least
+\begin{equation}
+\frac{\varepsilon\tau^2}{64R_kZ}.
+\label{eq:full-cost-planted}
+\end{equation}
+The number of distinguisher calls is
+\begin{equation}
+O_q\bigl((kn)^2\tau^{-2}\bigr)
+ = O_q\left((kn)^2 Z^2q^{2k \ell}\varepsilon^{-2}\right).
+\label{eq:full-cost-calls}
+\end{equation}
+For fixed $q$, the additional bit cost is $\operatorname{poly}(m,n,k)\tau^{-2}$ times factors polynomial in $\log(mn/\tau)$, under the usual finite-field representation and rational advantage bound.
+Every oracle query retains the original public generator.
+\end{corollary}
+
+\begin{proof}
+The source coupling, full-rank projection, interpolation, and image-rank analysis are unchanged.
+Under~\eqref{eq:full-cost-budget}, they give an event of probability at least $\varepsilon/(4R_kZ)$ on which the fixed profile has a full-rank original-kernel frequency with magnitude at least $\tau$ and invertible generator image.
+For each profile in this event, choose one such frequency analytically before sampling the Fourier learner's randomness.
+Lemma~\ref{lem:fast-fourier} includes that target with probability at least $3/4$, which in particular is at least $1/2$.
+No simultaneous listing guarantee is needed.
+The resulting conservative list-success bound is $\varepsilon/(8R_kZ)$.
+For each listed frequency matrix $B$, test the required base-field rank and the invertibility of $GB$, solve $s(GB) = yB$, and retain the resulting message only if its residual has rank at most $r$.
+The distinguished frequency satisfies $eB = 0$, so its message passes verification.
+These operations do not increase the list size, and uniform selection proves~\eqref{eq:full-cost-planted}.
+The profile has $kn$ base-field coordinates and each independent randomized profile evaluation uses one distinguisher call.
+The prime-power conversion and Lemma~\ref{lem:fast-fourier} therefore give~\eqref{eq:full-cost-calls}, while field arithmetic, interpolation, and verification add the stated polynomial overhead.
+\end{proof}
+
+This optimization replaces the earlier threshold exponent $6$ by $2$, up to dimension and logarithmic factors, while preserving the asymptotic list-size scale and the same source assumptions.
+It does not remove the frequency-count factor $q^{k \ell}$ in the threshold.
+Consequently the currently proved polynomial full-recovery regime remains $k \ell = O(\log(n))$.
+
+\section{Partial recovery with a larger public code dimension}
+\label{sec:partial-recovery}
+
+The number of equations extracted at one time need not equal the dimension of the public code.
+We write \(k\) for the dimension over \(K = \mathbb{F}_{q^m}\), and introduce an extraction dimension \(a\) satisfying
+\[
+1 \leq a \leq k < \ell < n \leq m,
+\quad
+r = n - \ell,
+\quad
+Q = q^m.
+\]
+The planted source is \((G,y)\), where \(y = sG + e\), the message \(s\) is uniform in \(K^k\), and the independent error \(e\) is uniform on the whole-vector rank-\(r\) sphere.
+The public generator has full row rank and is independent of the message and error.
+The null source has the same generator distribution and an independent uniform received word.
+The case \(a = k\) gives full message recovery, whereas \(a<k\) gives a list of candidate partial constraints.
+
+\subsection{The two generator estimates needed for transfer}
+
+Let \(V = \operatorname{row}_{\mathbb{F}_q}(e)\) and \(L = V^\perp\).
+The space \(L\) is uniform of dimension \(\ell\), independently of \(G\).
+For a base-field subspace \(U\), put \(W_U = \operatorname{span}_K(U)\).
+We use the following two ensemble-dependent estimates.
+First, for every \(0 \leq d \leq k\), an independent uniform codimension-\(d\) label \(U\) and a uniform \(N_U \in W_U\) satisfy
+\begin{equation}
+ \operatorname{TV}\bigl(
+ \mathcal{L}(G,sG+N_U),\mathcal{L}(G,u)
+ \bigr) \leq \eta,
+ \label{eq:partial-uniformization}
+\end{equation}
+where \(u\) is independent and uniform in \(K^n\).
+Second, with probability at least \(1-\beta_a\) over \((G,L)\), every rank-\(a\) matrix \(B \in \mathbb{F}_q^{n \times a}\) with columns in \(L\) satisfies
+\begin{equation}
+ \operatorname{rank}_K(GB) = a.
+ \label{eq:partial-image-event}
+\end{equation}
+Both estimates average over the specified generator ensemble.
+They do not require that every generator satisfy every restriction pointwise.
+
+For a uniform full-row-rank \(K\)-generator, one may take
+\begin{equation}
+ \eta = \frac{4}{Q},
+ \quad
+ \beta_a = 
+ 2\genfrac{[}{]}{0pt}{}{\ell}{a}_q
+ \sum\limits_{i = 0}^{a-1}Q^{i-k}.
+ \label{eq:partial-random-errors}
+\end{equation}
+Indeed, an unrestricted random generator maps any fixed rank-\(a\) base-field matrix to a uniform \(k \times a\) matrix over \(K\).
+Its probability of deficient column rank is at most \(\sum\limits_{i = 0}^{a-1}Q^{i-k}\).
+Conditioning the generator on full row rank costs at most a factor \(2\), and a union bound over the \(a\)-subspaces of \(L\) proves the second estimate.
+The first estimate follows from the same restriction argument at dimensions at most \(k\).
+For a fixed MRD generator, both estimates hold with \(\eta = \beta_a = 0\).
+
+\subsection{A shifted interpolation inverse}
+
+Put \(h = \ell - k\), and define
+\[
+ P_a(z) = \prod_{i = 0}^{a-1}(1 - q^i z),
+ \quad
+ A_a = \prod_{i = 0}^{a-1}(1 + q^i),
+ \quad
+ R_a = \frac{A_a}{2}.
+\]
+Let \(I_{a;k,\ell}\) be the polynomial of degree at most \(h-1\) satisfying
+\begin{equation}
+ I_{a;k,\ell}(q^{-d}) = P_a(q^{-d})^{-1}
+ \quad(k+1 \leq d \leq \ell).
+ \label{eq:partial-interpolation}
+\end{equation}
+Write
+\[
+ I_{a;k,\ell}(z) = \sum\limits_{j = 0}^{h-1}w_jz^j,
+ \quad
+ Z = \sum\limits_{j = 0}^{h-1}|w_j|,
+ \quad
+ I_{a;k,\ell}(z)P_a(z) = 
+ \sum\limits_{u = 0}^{h+a-1}b_uz^u,
+\]
+and put
+\[
+ \Xi = \sum\limits_{u = h}^{h+a-1}|b_u|.
+\]
+
+\begin{lemma}[Block extraction inverse]
+\label{lem:partial-interpolation}
+The interpolation polynomial has the explicit expression
+\begin{equation}
+ I_{a;k,\ell}(z) = 
+ \sum\limits_{j = 0}^{h-1}
+ \frac{
+ \genfrac{[}{]}{0pt}{}{j+a-1}{a-1}_q
+ }{
+ \displaystyle\prod_{b = k-a+2}^{k+j+1}(1 - q^{-b})
+ }
+ \prod_{i = 1}^{j}(z-q^{-(k+i)}).
+ \label{eq:partial-newton}
+\end{equation}
+In particular, with
+\(\kappa_q = \prod_{b = 1}^{\infty}(1 - q^{-b})^{-1}<4\),
+\begin{equation}
+ Z \leq \kappa_q^3
+ \sum\limits_{j = 0}^{h-1}q^{(a-1)j},
+ \quad
+ R_a \leq \kappa_q q^{\binom{a}{2}},
+ \quad
+ \Xi \leq A_a Z.
+ \label{eq:partial-norms}
+\end{equation}
+Define the hidden-codimension operator by
+\[
+ (\mathcal T f)_0 = f_0,
+ \quad
+ (\mathcal T f)_d = 
+ q^{-d}f_d+(1 - q^{-d})f_{d-1}
+ \quad(1 \leq d \leq \ell).
+\]
+On sequences vanishing at all \(d \leq k\), the operator
+\(I_{a;k,\ell}(\mathcal T)P_a(\mathcal T)\) is the identity.
+\end{lemma}
+
+\begin{proof}
+For \(f_t(z) = P_t(z)^{-1}\), the \(q\)-derivative satisfies
+\[
+ \frac{f_t(qz)-f_t(z)}{(q-1)z}
+ = \frac{q^t-1}{q-1}f_{t+1}(z).
+\]
+Iterating this identity and using the divided-difference formula on geometric nodes gives the order-\(j\) Newton coefficient
+\[
+ \genfrac{[}{]}{0pt}{}{j+a-1}{a-1}_q
+ f_{a+j}(q^{-(k+j+1)}).
+\]
+Expanding the denominator of the last factor gives exactly the product in~\eqref{eq:partial-newton}.
+Its smallest exponent is \(k-a+2 \geq 2\).
+The Gaussian coefficient, denominator, and Newton basis polynomial have coefficient-norm bounds
+\(\kappa_q q^{(a-1)j}\), \(\kappa_q\), and \(\kappa_q\), respectively.
+This proves the bound on \(Z\), while the bounds on \(R_a\) and \(\Xi\) follow from their product formula and coefficient-norm submultiplicativity.
+Also \(Z \geq |I_{a;k,\ell}(q^{-(k+1)})| > 1\), since the interpolation value is a product of reciprocals of numbers in \((0,1)\).
+
+The space of sequences vanishing at \(d \leq k\) is invariant under \(\mathcal T\).
+On that space, \(\prod_{d = k+1}^{\ell}(\mathcal T-q^{-d}I) = 0\), as is seen by successively increasing the initial segment on which the sequence vanishes.
+The interpolation identity implies that
+\(I_{a;k,\ell}(z)P_a(z)-1\) is divisible by
+\(\prod_{d = k+1}^{\ell}(z-q^{-d})\).
+Substitution of \(\mathcal T\) proves the inverse statement.
+\end{proof}
+
+\subsection{Finite block-recovery guarantee}
+
+Replacing the error, conditional on \(V\), by an independent uniform vector \(N \in W_V\) changes the joint labeled source by exactly
+\begin{equation}
+ d_r = 
+ 1-\prod_{i = 0}^{r-1}(1 - q^{i-m})
+ \leq \frac{q^{r-m}}{q-1}.
+ \label{eq:partial-coupling}
+\end{equation}
+Retain the labels
+\[
+ U_j = V+\operatorname{span}_{\mathbb{F}_q}(v_1,\ldots,v_j)
+\]
+after independent uniform masks \(v_i \in \mathbb{F}_q^n\) with amplitudes in \(K\).
+The actual and ideal source experiments can be coupled through every prefix with this same error probability \(d_r\).
+The label need not equal the observed row space of the masked actual error.
+Every \(b \in U_j^\perp\) nevertheless satisfies \(eb = 0\).
+
+\begin{theorem}[Code-preserving extraction of a block of equations]
+\label{thm:partial-block}
+Suppose a total randomized distinguisher has advantage at least \(\varepsilon\) between the planted and null sources.
+Assume~\eqref{eq:partial-uniformization}, \eqref{eq:partial-image-event}, and
+\begin{equation}
+ d_r(1+A_a Z)+\Xi\eta+R_a Z\beta_a
+ \leq \frac{\varepsilon}{2}.
+ \label{eq:partial-budget}
+\end{equation}
+Set
+\begin{equation}
+ \tau = \frac{\varepsilon}{4Zq^{a \ell}}.
+ \label{eq:partial-threshold}
+\end{equation}
+There is a randomized oracle algorithm returning at most \(8/\tau^2\) candidate systems
+\[
+ sC = t,
+ \quad C \in K^{k \times a},
+ \quad t \in K^a,
+ \quad \operatorname{rank}_K(C) = a.
+\]
+With probability at least
+\begin{equation}
+ \frac{\varepsilon}{8R_a Z},
+ \label{eq:partial-success}
+\end{equation}
+at least one returned system is satisfied by the planted message.
+Using Lemma~\ref{lem:fast-fourier}, the number of distinguisher calls is
+\[
+ \widetilde O_q\bigl((an)^2\tau^{-2}\bigr),
+\]
+with the corresponding field-operation overhead for evaluating the profiles.
+Every oracle query retains the original public generator.
+For \(a<k\), the theorem does not assert that the algorithm can recognize a correct system or recover a full message.
+\end{theorem}
+
+\begin{proof}
+Sample \(J\) with probability \(|w_j|/Z\), generate its mask prefix, and define
+\[
+ F_{J,a}(X) = 
+ \mathbb{E}_{\alpha \leftarrow K^a,D}
+ [D(G,y_J+\alpha X)],
+ \quad X \in \mathbb{F}_q^{a \times n}.
+\]
+One randomized evaluation uses one call to the distinguisher.
+The profile is invariant under left multiplication by
+\(\operatorname{GL}_a(\mathbb{F}_q)\).
+Subspace M\"obius inversion, applied to the \(a\)-dimensional frequency domain, gives
+\[
+ W_j = 
+ \sum\limits_{\substack{
+ B \in (U_j^\perp)^a\\
+ \operatorname{rank}_{\mathbb{F}_q}(B) = a
+ }}
+ \widehat F_{j,a}(B),
+ \quad
+ |W_j| \leq R_a.
+\]
+Its expected value in the ideal labeled source is
+\((\mathcal T^jP_a(\mathcal T)\Delta)_\ell\), where \(\Delta_d\) is the ideal acceptance gap at label codimension \(d\).
+The stationarity step is unchanged: additions in \(W_{U_j}\) preserve the ideal conditional error law, and unrestricted additions advance the label chain.
+The initial coupling changes each expectation of \(W_j\) by at most \(A_a d_r\).
+
+By~\eqref{eq:partial-uniformization}, \(|\Delta_d| \leq \eta\) for \(d \leq k\).
+Split \(\Delta\) into its parts supported above and at most \(k\), and apply Lemma~\ref{lem:partial-interpolation}.
+Fewer than \(h = \ell - k\) transitions cannot reach the boundary from \(\ell\).
+Markov contraction therefore bounds the interpolation boundary error by \(\Xi\eta\).
+Writing \(\sigma_j = \operatorname{sign}(w_j)\), we obtain
+\[
+ \left|
+ Z\mathbb{E}[\sigma_J W_J]-(p_0-p_\infty)
+ \right|
+ \leq d_r(1+A_a Z)+\Xi\eta.
+\]
+Removing the event of probability at most \(\beta_a\) on which~\eqref{eq:partial-image-event} fails costs at most \(R_a\beta_a\) in the normalized expectation.
+The budget~\eqref{eq:partial-budget} and the bound \(|W_J| \leq R_a\) give
+\[
+ \Pr\left(
+ |W_J| \geq \frac{\varepsilon}{4Z}
+ \text{ and all relevant images have rank }a
+ \right)
+ \geq \frac{\varepsilon}{4R_a Z}.
+\]
+There are at most \(q^{a \ell}\) frequency matrices in \((U_J^\perp)^a\).
+On this event, some rank-\(a\) frequency \(B\) with columns in \(U_J^\perp\) has magnitude at least \(\tau\).
+Fix such a witness before drawing the Fourier learner's fresh randomness.
+The learner includes this fixed target with probability at least \(1/2\), which proves~\eqref{eq:partial-success}.
+
+For every recovered frequency with both required rank conditions, return
+\[
+ C = GB,
+ \quad t = yB.
+\]
+For the distinguished frequency, the deterministic inclusion \(U_J^\perp \subseteq L\) gives \(eB = 0\).
+Consequently the returned system is satisfied by the planted message and has \(a\) independent left-hand sides.
+The learner's list and query bounds prove the remaining claims.
+\end{proof}
+
+\begin{corollary}[Simple extension gaps]
+\label{cor:partial-gap}
+For uniform full-row-rank random generators, the budget in Theorem~\ref{thm:partial-block} holds whenever
+\begin{equation}
+ q^{\max(n,a(\ell - a))-m}
+ \leq \frac{\varepsilon}{64R_a Z}.
+ \label{eq:partial-random-gap}
+\end{equation}
+For a fixed MRD generator, it suffices that
+\begin{equation}
+ q^{n-m}
+ \leq \frac{\varepsilon}{8R_a Z}.
+ \label{eq:partial-mrd-gap}
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+Let \(\gamma\) denote the left side of~\eqref{eq:partial-random-gap}.
+Then \(d_r \leq \gamma\), \(\eta \leq 4\gamma\), and~\eqref{eq:partial-random-errors} gives
+\[
+ \beta_a
+ \leq \frac{4}{Q}
+ \genfrac{[}{]}{0pt}{}{\ell}{a}_q
+ \leq 16q^{a(\ell - a)-m}
+ \leq 16\gamma.
+\]
+Here we used \(a \leq k\), \(Q \geq 8\), and the Gaussian coefficient bound
+\(\genfrac{[}{]}{0pt}{}{\ell}{a}_q \leq \kappa_q q^{a(\ell - a)}\).
+Since \(A_a = 2R_a\), \(\Xi \leq A_a Z\), and \(R_a,Z \geq 1\), the finite budget is at most
+\[
+ \gamma(1+26R_a Z) \leq 27\gamma R_a Z
+ < \frac{\varepsilon}{2}.
+\]
+For a fixed MRD generator, the only term is
+\(d_r(1+2R_a Z) \leq 3R_a Zq^{n-m}\), proving the second statement.
+\end{proof}
+
+\subsection{A positive one-equation inverse}
+
+\begin{proposition}[Exact rank-one norms]
+\label{prop:partial-one-norm}
+For \(a = 1\), all coefficients of \(I_{1;k,\ell}\) are positive.
+Writing \(h = \ell - k\), one has
+\begin{align}
+ Z& = \sum\limits_{d = k+1}^{\ell}
+ \frac{1}{1 - q^{-d}},
+ & h<Z& \leq h+\frac{2}{3},\label{eq:partial-one-Z}\\
+ \Xi& = \prod_{d = k+1}^{\ell}(1 - q^{-d})^{-1},
+ & \Xi&<2.\label{eq:partial-one-Xi}
+\end{align}
+Thus Theorem~\ref{thm:partial-block} uses the budget
+\[
+ d_r(1+2Z)+\Xi\eta+Z\beta_1
+ \leq \frac{\varepsilon}{2},
+\]
+the threshold \(\tau = \varepsilon/(4Zq^\ell)\), and success probability at least \(\varepsilon/(8Z)\).
+\end{proposition}
+
+\begin{proof}
+Put
+\[
+ Q_h(z) = \prod_{d = k+1}^{\ell}(z-q^{-d}).
+\]
+The polynomial
+\[
+ I_{1;k,\ell}(z)
+ = 
+ \frac{1-Q_h(z)/Q_h(1)}{1-z}
+\]
+has degree at most \(h-1\) and satisfies the required interpolation conditions.
+Put \(\lambda_i = q^{-(k+i)}\) for \(1 \leq i \leq h\), and let \(e_j\) be the elementary symmetric functions of these roots of \(Q_h\).
+Their sum \(S = e_1\) is less than \(q^{-k}/(q-1) \leq 1/2\).
+The identity
+\[
+ (j+1)e_{j+1}
+ = 
+ \sum\limits_{\substack{A \subseteq \{1,\ldots,h\}\\ |A| = j}}
+ \left(\prod_{i \in A}\lambda_i\right)
+ \left(\sum\limits_{i \notin A}\lambda_i\right)
+ \leq S e_j
+\]
+shows that \(e_{j+1} \leq e_j\).
+Each coefficient of \(I_{1;k,\ell}\), after multiplication by \(Q_h(1)\), is an alternating initial sum of the \(e_j\), beginning with \(e_0 = 1\).
+Grouping consecutive pairs shows that each such sum is at least \(1-e_1>0\).
+The coefficient norm therefore equals the value at \(1\), which is
+\[
+ Z = I_{1;k,\ell}(1)
+ = \frac{Q_h'(1)}{Q_h(1)}
+ = \sum\limits_{d = k+1}^{\ell}\frac{1}{1 - q^{-d}}.
+\]
+The excess over \(h\) is bounded by
+\[
+ \sum\limits_{d = k+1}^{\infty}
+ \frac{q^{-d}}{1 - q^{-d}}
+ \leq \frac{q^{-(k+1)}}{(1 - q^{-(k+1)})(1 - q^{-1})}
+ \leq \frac{2}{3}.
+\]
+The product \(I_{1;k,\ell}(z)(1-z)\) has only one term of degree at least \(h\), with coefficient \(-1/Q_h(1)\).
+This gives the expression for \(\Xi\).
+Finally, \(Q_h(1) \geq 1-S>1/2\), proving \(\Xi<2\).
+\end{proof}
+
+\subsection{The larger-dimensional polynomial partial-recovery range}
+
+\begin{corollary}[Random-code partial recovery]
+\label{cor:partial-polynomial}
+Fix \(q\), and suppose \(m \geq n\) is polynomially bounded.
+Let \(1 \leq a \leq k < \ell < n\) satisfy \(a \ell = O(\log(n))\).
+For uniform full-row-rank \(K\)-generators, a polynomial-time distinguisher with inverse-polynomial advantage yields a polynomial-size candidate list of blocks of \(a\) independent message equations, containing a correct block with inverse-polynomial probability, in polynomial time.
+For \(a = 1\), this includes every \(k<\ell = O(\log(n))\).
+\end{corollary}
+
+\begin{proof}
+The random-code rank-sphere distance estimate from~\cite{PrevLow} gives
+\[
+ \varepsilon
+ \leq \frac{\kappa_q}{2}
+ q^{((\ell - k)m-\ell n+\ell^2)/2}.
+\]
+Rearranging,
+\[
+ (\ell - k)(m - n)
+ \geq kn - \ell^2
+ -2\log_q\left(\frac{\kappa_q}{2\varepsilon}\right).
+\]
+Since \(a \geq 1\), the hypothesis \(a \ell = O(\log(n))\) implies \(\ell = O(\log(n))\).
+For inverse-polynomial \(\varepsilon\), the right side is at least \(n/2\) for sufficiently large \(n\).
+Consequently \(m - n = \Omega(n/\log(n))\).
+Moreover \(a(\ell - a) = O(\log(n))<n\) eventually.
+The norm bounds~\eqref{eq:partial-norms} give \(R_a Z = q^{O(a \ell)} = \operatorname{poly}(n)\).
+The gap~\eqref{eq:partial-random-gap} is therefore automatic.
+The threshold, success probability, list size, and query count in Theorem~\ref{thm:partial-block} are all inverse polynomial or polynomial as required.
+\end{proof}
+
+For a concrete comparison, take \(a = 1\), \(k = \lfloor c\log_q(n)\rfloor\), \(\ell = k+1\), and \(m = (k+2)n\), with fixed \(c>0\).
+The interpolation is constant, \(Z = (1 - q^{-(k+1)})^{-1}\), and the one-equation query bound becomes
+\[
+ \widetilde O_q\left(
+ n^2q^{2(k+1)}\varepsilon^{-2}
+ \right)
+ = 
+ \widetilde O_q\left(
+ n^{2+2c}\varepsilon^{-2}
+ \right).
+\]
+The list contains a correct equation with probability at least
+\(\varepsilon(1 - q^{-(k+1)})/8\).
+This is a polynomial partial-recovery statement at a code dimension beyond the \(k = O(\sqrt{\log(n)})\) full-search range.
+It does not give a polynomial full decoder there.
+
+\subsection{The missing composition step}
+
+For \(a = k\), a correct block gives the message by solving \(s(GB) = yB\), and candidate messages can be checked by the residual rank.
+For \(a<k\), the returned blocks generally include equations not satisfied by the planted message, and residual-rank verification is unavailable before a full candidate message has been recovered.
+Selecting a Fourier witness also conditions on an event that may depend on the received word, generator, and error.
+The resulting conditional error law need not be uniform on its rank sphere or inside its retained support.
+Freshly randomizing the message removes message dependence but does not remove this possible error bias.
+The stationarity argument used in Theorem~\ref{thm:partial-block} therefore does not automatically apply to a sequence of adaptively selected partial constraints.
+
+A full composition theorem must control this conditional source law, supply a way to recognize suitable constraints, or recover a sufficiently large independent block simultaneously.
+No such theorem is asserted here.
+The result supplies a cheaper partial-recovery interface and an explicit family interpolating between one equation and complete message recovery.
+
+\section{Positive and optimal masking-prefix weights}
+\label{sec:positive-prefix-weights}
+
+This section sharpens the normalization in the existing finite interpolation construction.
+It proves that its weights are positive and identifies the smallest possible coefficient norm among all exact inverses built from powers of the same masking operator.
+The optimality statement concerns this operator and filter, and does not give a lower bound for general search-to-decision reductions.
+
+Let $q \geq 2$, $k \geq 1$, and $\ell > k$, and put $h = \ell - k$.
+Define
+\[
+P_k(z) = \prod_{a = 0}^{k-1}(1 - q^a z),
+\quad x_i = q^{-(k+i)} \quad (1 \leq i \leq h),
+\quad \chi_u = \prod_{b = 2}^{u+1}(1 - q^{-b}).
+\]
+Let $I$ be the unique polynomial of degree at most $h-1$ satisfying $I(x_i)P_k(x_i) = 1$ at every node.
+The established Newton expression is
+\begin{equation}
+I(z) = \sum\limits_{s = 0}^{h-1} c_s\prod_{i = 1}^{s}(z-x_i),
+\quad
+c_s = \frac{\genfrac{[}{]}{0pt}{}{k+s-1}{k-1}_q}{\chi_{k+s}}.
+\label{eq:positive-prefix-newton}
+\end{equation}
+Write $I(z) = \sum\limits_{j = 0}^{h-1}w_jz^j$ and $Z = \sum\limits_{j = 0}^{h-1}|w_j|$.
+
+\begin{lemma}[Positivity of the interpolation weights]
+\label{lem:positive-prefix}
+For every $0 \leq j < h$, the coefficient $w_j$ is strictly positive and satisfies
+\[
+\frac{1}{2}c_j \leq w_j \leq c_j.
+\]
+In particular, $Z = I(1)$, and the masking-prefix length can be sampled with probabilities $w_j/Z$ without a sign correction.
+\end{lemma}
+
+\begin{proof}
+Let $e_t$ denote the elementary symmetric polynomial of degree $t$, with $e_0 = 1$.
+Expanding the Newton basis in~\eqref{eq:positive-prefix-newton} gives
+\[
+w_j = \sum\limits_{t = 0}^{h-1-j}(-1)^t T_{j,t},
+\quad
+T_{j,t} = c_{j+t}e_t(x_1,\ldots,x_{j+t}) > 0.
+\]
+The geometric nodes satisfy
+\[
+e_t(x_1,\ldots,x_{j+t})
+ = q^{-(k+1)t-\binom{t}{2}}
+\genfrac{[}{]}{0pt}{}{j+t}{t}_{q^{-1}}.
+\]
+Converting the other Gaussian coefficient to base $q^{-1}$ and cancelling successive product formulas yields
+\begin{equation}
+\frac{T_{j,t+1}}{T_{j,t}}
+ = \frac{q^{-(t+2)}(1 - q^{-(k+j+t)})}
+{(1 - q^{-(t+1)})(1 - q^{-(k+j+t+2)})}
+<\frac{1}{q(q-1)} \leq \frac{1}{2}.
+\label{eq:positive-prefix-ratio}
+\end{equation}
+The finite alternating sum is therefore positive and lies between its first term minus its second term and its first term, whenever a second term is present.
+Its first term is $c_j$, so the claimed bounds follow.
+If there is only one term, then $w_j = c_j$ and the same conclusion holds.
+\end{proof}
+
+Let $T$ be the codimension transition operator restricted to the states $k+1,\ldots,\ell$, with absorption on leaving these states.
+In coordinates indexed by $1,\ldots,h$, its nonzero entries are
+\[
+T_{i,i} = x_i,
+\quad T_{i,i-1} = 1-x_i \quad (2 \leq i \leq h).
+\]
+The first row sum is $x_1$, and every other row sum is $1$.
+We use the induced infinity norm, namely the maximum absolute row sum.
+
+\begin{proposition}[Exact normalization and two-sided bounds]
+\label{prop:prefix-exact-norm}
+The matrix $R = P_k(T)^{-1} = I(T)$ is nonnegative and has entries
+\begin{equation}
+R_{i,j} = 
+\begin{cases}
+\displaystyle
+\frac{\genfrac{[}{]}{0pt}{}{k+i-j-1}{k-1}_q}
+{\prod_{b = j+1}^{k+j}(1 - q^{-b})}, & i \geq j,\\[1ex]
+0, & i < j.
+\end{cases}
+\label{eq:prefix-inverse-entries}
+\end{equation}
+Consequently,
+\begin{equation}
+Z = I(1) = \lVert P_k(T)^{-1}\rVert_\infty
+ = \sum\limits_{j = 1}^{h}
+\frac{\genfrac{[}{]}{0pt}{}{k+h-j-1}{k-1}_q}
+{\prod_{b = j+1}^{k+j}(1 - q^{-b})}.
+\label{eq:prefix-exact-normalization}
+\end{equation}
+Writing $\kappa_q = \prod_{b = 1}^{\infty}(1 - q^{-b})^{-1}$, one has
+\begin{equation}
+\sum\limits_{a = 0}^{h-1}q^{(k-1)a}
+\leq Z
+\leq (1 - q^{-1})\kappa_q^2
+\sum\limits_{a = 0}^{h-1}q^{(k-1)a}.
+\label{eq:prefix-two-sided}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+For $f(z) = 1/P_k(z)$, the functional calculus for a lower bidiagonal matrix gives
+\[
+R_{i,j}
+ = \left(\prod_{a = j+1}^{i}(1-x_a)\right)f[x_j,\ldots,x_i]
+\quad (i \geq j).
+\]
+This formula follows first for monomials by expanding the matrix powers, and then for polynomials by linearity, so it also applies to the interpolating polynomial $I$.
+The geometric-node divided-difference calculation underlying~\eqref{eq:positive-prefix-newton} gives
+\[
+f[x_j,\ldots,x_i]
+ = \frac{\genfrac{[}{]}{0pt}{}{k+i-j-1}{k-1}_q}
+{\prod_{b = j+1}^{k+i}(1 - q^{-b})}.
+\]
+Here $D_q(g)(z) = (g(qz)-g(z))/((q-1)z)$ and $[s]_q = (q^s-1)/(q-1)$.
+The identity $D_q(f_s) = [s]_q f_{s+1}$ for $f_s(z) = 1/P_s(z)$ gives the displayed expression after $i-j$ iterations, evaluated at $q^{-(k+i)}$.
+The product of subdiagonal entries cancels the denominator factors with $b = k+j+1,\ldots,k+i$, proving~\eqref{eq:prefix-inverse-entries}.
+
+All entries are nonnegative.
+As the row index increases, the old entries do not decrease and a new positive diagonal entry appears, so the row sums strictly increase.
+Starting at state $h$, at least $h$ downward moves are needed to leave the restricted state space.
+Thus the last row of $T^a$ has sum $1$ for $0 \leq a < h$.
+It follows from Lemma~\ref{lem:positive-prefix} that the last-row sum of $I(T)$ is $\sum\limits_a w_a = I(1) = Z$, which proves~\eqref{eq:prefix-exact-normalization}.
+
+The standard product formula for Gaussian coefficients gives
+\[
+q^{(k-1)(h-j)}
+\leq \genfrac{[}{]}{0pt}{}{k+h-j-1}{k-1}_q
+\leq \kappa_q q^{(k-1)(h-j)}.
+\]
+The reciprocal denominator in~\eqref{eq:prefix-exact-normalization} is at least $1$ and at most
+\[
+\prod_{b = 2}^{\infty}(1 - q^{-b})^{-1}
+ = (1 - q^{-1})\kappa_q.
+\]
+Summing these bounds proves~\eqref{eq:prefix-two-sided}.
+\end{proof}
+
+The preceding upper constant improves the earlier bound $\kappa_q^3\sum\limits_{a = 0}^{h-1}q^{(k-1)a}$ and supplies a matching lower bound.
+For fixed $q$ and $k>1$, the exact normalization is $\Theta_q(q^{(k-1)(\ell - k-1)})$.
+For $k = 1$, it is $\Theta_q(\ell-1)$.
+Both constants in~\eqref{eq:prefix-two-sided} are optimal when the bound must hold uniformly in $k$ and $h$.
+For the lower constant, take $k = 1$ and let $h$ tend to infinity, so $Z = \sum\limits_{j = 1}^{h}(1 - q^{-(j+1)})^{-1} = h+O_q(1)$.
+For the upper constant, let both $k$ and $h$ tend to infinity.
+The first term in~\eqref{eq:prefix-exact-normalization}, divided by $q^{(k-1)(h-1)}$, tends to $(1 - q^{-1})\kappa_q^2$ by the Gaussian-coefficient product formula.
+The geometric sum in~\eqref{eq:prefix-two-sided}, divided by the same power, tends to $1$.
+The upper bound and this first-term lower bound therefore force the normalization ratio to tend to $(1 - q^{-1})\kappa_q^2$.
+
+\begin{theorem}[Optimality among masking-prefix inverses]
+\label{thm:prefix-optimality}
+Let $Q(z) = \sum\limits_{a \geq 0}v_az^a$ be any polynomial satisfying $Q(T)P_k(T) = I_h$.
+Then
+\[
+\sum\limits_a|v_a| \geq Z,
+\]
+with equality if and only if $Q = I$.
+The same statement holds for absolutely summable power series.
+More generally, if
+\[
+\lVert Q(T)P_k(T)-I_h\rVert_\infty \leq \delta<1,
+\]
+then
+\begin{equation}
+\sum\limits_a|v_a| \geq (1-\delta)Z.
+\label{eq:prefix-approximate-barrier}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Let $s_a$ be the last-row sum of $T^a$.
+One has $s_a = 1$ for $a<h$, while $0<s_a<1$ for every $a \geq h$.
+For the latter statement, remaining at state $h$ for all $a$ steps has positive probability, and making $h$ successive downward moves out of the restricted state space also has positive probability.
+For an exact inverse, $Q(T) = R$ and hence
+\[
+Z = \sum\limits_a v_as_a
+\leq \sum\limits_a|v_a|s_a
+\leq \sum\limits_a|v_a|.
+\]
+Equality forces every coefficient to be nonnegative and every coefficient with $a \geq h$ to vanish.
+Interpolation at the $h$ distinct eigenvalues then implies $Q = I$.
+Absolute summability justifies the same argument for power series.
+
+For the approximate statement, write $E = Q(T)P_k(T)-I_h$.
+Then $Q(T) = (I_h+E)R$.
+Since $T$ is substochastic, $\lVert T^a\rVert_\infty \leq 1$, and the reverse triangle inequality gives
+\[
+\sum\limits_a|v_a|
+\geq \lVert Q(T)\rVert_\infty
+\geq \lVert R\rVert_\infty-\lVert E\rVert_\infty\lVert R\rVert_\infty
+\geq (1-\delta)Z.
+\]
+\end{proof}
+
+The lower bound also holds when approximate inversion is required only from the initial state $h$.
+Specifically, if $\lVert e_h^{\mathsf T}(Q(T)P_k(T)-I_h)\rVert_1 \leq \delta$, then multiplying this row by $R$ gives
+\[
+\lVert e_h^{\mathsf T}Q(T)\rVert_1
+\geq Z-\delta\lVert R\rVert_\infty
+ = (1-\delta)Z,
+\]
+while substochasticity gives $\lVert e_h^{\mathsf T}Q(T)\rVert_1 \leq \sum\limits_a|v_a|$.
+For exact inversion from this initial state, equality again forces nonnegative coefficients supported in degrees below $h$.
+The rows $e_h^{\mathsf T}T^a$, for $0 \leq a<h$, are linearly independent because their first possible nonzero positions are successively $h,h-1,\ldots,1$, each with positive coefficient.
+Thus the interpolant remains the unique norm minimizer even under this weaker exactness requirement.
+
+The theorem rules out removing this normalization cost merely by selecting longer masking-prefix mixtures with the same uniform inverse guarantee.
+It leaves open approaches using additional structure, adaptive extraction, a different filter, or a different analytical invariant.
+It also does not remove the separate frequency-count factor $q^{k \ell}$ in the current reduction.
+
+The companion exact-rational program checks $288$ parameter triples, $3{,}024$ adjacent-term ratio identities, and $1{,}728$ higher-degree exact inverse perturbations.
+It also verifies the complete matrix inverse, the norm formula, positivity, and the survival probabilities used in the uniqueness argument.
+These finite checks supplement the proofs above.
+
+\section{General module types and larger ambient moduli}
+\label{sec:nonfree-modules}
+
+We extend the reduction to uniform module orbits of arbitrary base-field-defined Smith profiles.
+This permits unequal primary ranks and different annihilator lengths inside one primary component, including repeated-root torsion.
+It also permits an ambient modulus degree much larger than the full extension-field dimension.
+The Fourier cost remains controlled by that full dimension.
+
+\newcommand{\modgauss}[2]{\genfrac{[}{]}{0pt}{}{#1}{#2}_q}
+
+\subsection{The uniform module-orbit ensemble}
+
+In this section $s$ denotes the module index and $\mathbf{s}$ denotes a uniform message in $K^k$.
+Let $f = gh$ be monic over $\mathbb{F}_q$, with $p = \deg(f)$ and $p' = \deg(h) \geq 1$.
+Factor
+\[
+ h = \prod_{i = 1}^{v}h_i^{a_i},\quad d_i = \deg(h_i),\quad
+ R_i = K[X]/(h_i^{a_i}),\quad R' = K[X]/(h),
+\]
+where the $h_i$ are distinct monic irreducible base-field polynomials.
+For each $i$, choose a profile
+\[
+ a_i = b_{i1} \geq b_{i2} \geq \cdots \geq b_{is} \geq 0.
+\]
+Define the canonical submodule
+\begin{equation}
+ M_i = \bigoplus_{j = 1}^{s}h_i^{a_i-b_{ij}}R_i \leq R_i^s,
+ \quad M = \bigoplus_i M_i \leq (R')^s,
+ \label{eq:smith-canonical}
+\end{equation}
+using the Chinese remainder isomorphism in the second expression.
+A term with $b_{ij} = 0$ is the zero ideal.
+The active dimension and lengths are
+\begin{equation}
+ k = \sum\limits_i d_i\sum\limits_{j = 1}^{s}b_{ij},
+ \quad n' = sp',\quad n = sp.
+ \label{eq:mod-dimensions}
+\end{equation}
+Sample $U$ uniformly from $\operatorname{GL}_s(R')$ and put $C' = MU$.
+This is the uniform orbit of the specified module type.
+A fixed coefficient basis of $M$ induces a full-row-rank generator $G'$ of $C'$.
+A uniform extension-field message therefore gives a uniform codeword.
+Additional basis randomness may be sampled before and independently of the message and error, conditional on the code.
+
+Multiplication by $g$ gives an injective module map
+\[
+ \iota:R' \longrightarrow K[X]/(f),\quad u \longmapsto gu\pmod f.
+\]
+Let $C = \iota(C')$ coordinatewise.
+The coefficient matrix of $\iota^s$ is a full-row-rank base-field matrix $P \in \mathbb{F}_q^{n' \times n}$, so $G = G'P$ generates $C$.
+The embedding preserves rank weight, because $P$ has a right inverse over $\mathbb{F}_q$.
+The equality $b_{i1} = a_i$ means that every active primary component has a full-length cyclic summand, and hence $p' \leq k$.
+Any common annihilator has been factored into $g$.
+The reduction map $\operatorname{GL}_s(K[X]/(f)) \to \operatorname{GL}_s(R')$ is surjective: invertible matrices lift through each truncated local factor, and discarded factors may be assigned identity matrices.
+Thus the embedded distribution is also the uniform ambient orbit of its specified type.
+
+For $f = X^p-1$, these are quasi-cyclic codes of index $s$.
+Nontrivial $g$ gives a nonzero annihilator, and overlapping factors of $g$ and $h$ can give nonprojective modules.
+Unequal profiles also give nonfree modules without adding inactive factors.
+The profiles are defined over $\mathbb{F}_q$, so factors that become conjugate components after extending scalars carry the same profile.
+We do not assume arbitrary unrelated profiles on those components.
+The error remains uniform on the whole ambient sphere of rank $r = n - \ell$.
+
+\subsection{Projection and restriction estimates}
+
+Put $b = n-n'$ and define
+\begin{equation}
+ \delta_c(n,n') = 1-\frac{q^{cb}\modgauss{n'}{c}}{\modgauss{n}{c}}
+ \quad(0 \leq c \leq n').
+ \label{eq:mod-delta}
+\end{equation}
+
+\begin{lemma}[Uniform projected subspaces]
+\label{lem:mod-projection}
+If $B$ is a uniform $c$-space in $\mathbb{F}_q^n$, then $P|_B$ is injective with probability $1-\delta_c(n,n')$.
+Conditional on injectivity, $PB$ is a uniform $c$-space in $\mathbb{F}_q^{n'}$.
+Moreover,
+\begin{equation}
+ \delta_c(n,n') \leq \frac{(q^c-1)(q^{n-n'}-1)}{(q-1)(q^n-1)}
+ \leq \frac{q^{c-n'}}{q-1}.
+ \label{eq:mod-delta-bound}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+A base-field coordinate change makes $P = [I_{n'}\mid0]$.
+For each fixed image, the injective lifts are exactly the graphs of the $q^{cb}$ linear maps from that image to $\ker(P)$.
+Counting the lifts proves both statements about the distribution.
+Counting lines in $B\cap\ker(P)$ gives the first upper bound.
+\end{proof}
+
+Define the active residue bound
+\begin{equation}
+ \rho'_c = \frac{q^c-1}{q-1}
+ \sum\limits_{i = 1}^{v}\frac{q^{n'-sd_i}-1}{q^{n'}-1}.
+ \label{eq:mod-rho}
+\end{equation}
+Let $\zeta$ be the probability that a uniformly sampled matrix in $(R')^{s \times s}$ is invertible.
+If $d_\alpha$ are the residue-field degrees of $R'$ over $K$, then
+\begin{equation}
+ \zeta = \prod_\alpha\prod_{j = 1}^{s}(1-Q^{-d_\alpha j})
+ \geq 1-\frac{p'}{Q-1}.
+ \label{eq:smith-zeta}
+\end{equation}
+
+\begin{lemma}[Restrictions for arbitrary Smith profiles]
+\label{lem:smith-restriction}
+The embedded uniform-orbit ensemble has finite ensemble-transfer parameters
+\begin{align}
+ \eta& = \delta_k(n,n')+\rho'_k+\frac{k}{\zeta Q},\notag\\
+ \beta& = \delta_\ell(n,n')+\rho'_\ell+
+ \frac{k}{\zeta Q}\modgauss{\ell}{k}.
+ \label{eq:smith-errors}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+First work in active length $n'$ and use coefficient-duality coordinates from the nondegenerate Frobenius pairing that extracts the highest coefficient of a product modulo $h$.
+Fix a base-field $c$-space, with $c \leq k$, that projects injectively to every residue space $(\mathbb{F}_q[X]/(h_i))^s$.
+Let $t_i$ count the positive $b_{ij}$.
+Specialize $U_i$ to
+\[
+ U_i = \begin{pmatrix}I_{t_i}&A_i\\0&I_{s-t_i}\end{pmatrix},
+\]
+where the entries of $A_i$ are uniform in the corresponding base-field local ring.
+The $j$th nonzero cyclic summand annihilates a witness precisely when
+\[
+ x_{ij}+(A_i y_i)_j = 0\pmod{h_i^{b_{ij}}}.
+\]
+If $y_i$ has no unit coordinate, a nonzero residue of $x_i$ prevents annihilation.
+Otherwise these equations have independent uniform left sides in their respective quotients.
+A nonzero witness is therefore killed with probability zero or $q^{-k}$.
+Union over its $q^c-1$ possible nonzero values gives an injective specialization.
+A restriction minor is consequently a nonzero polynomial of degree at most $c$ in the coefficients of an unrestricted matrix $U$.
+Schwartz--Zippel and conditioning on invertibility give failure at most $c/(\zeta Q)$.
+Line counting bounds failed residue injectivity by $\rho'_c$.
+For the original $\ell$-space, union over its $\modgauss{\ell}{k}$ subspaces gives the simultaneous restriction bound.
+Finally, Lemma~\ref{lem:mod-projection} transfers these statements to ambient length $n$.
+\end{proof}
+
+The coefficient-duality and projection coordinate changes are analytical devices.
+Every actual oracle call retains the original public generator $G$.
+Substituting~\eqref{eq:smith-errors} into the earlier finite ensemble-transfer budget gives the finite reduction for these modules.
+
+\subsection{An orbit-based collision bound}
+
+Index the local factors of $R'$ over $K$ by $\alpha$.
+Let their residue-field cardinalities be $Q^{d_\alpha}$, and let $c_\alpha$ count the full-length cyclic summands of $M$ in that local factor.
+Every $c_\alpha$ is positive.
+Define
+\begin{equation}
+ \psi = \prod_\alpha(1-Q^{-sd_\alpha})^{-1},
+ \quad\theta = \min_\alpha(c_\alpha d_\alpha) \geq 1.
+ \label{eq:smith-constants}
+\end{equation}
+For each ideal $J$ of $R'$, put $\mu(J) = \dim_K(M\cap J^s)$.
+Every proper ideal satisfies $\mu(J) \leq k-\theta$.
+Indeed, removing a residue layer in one local factor removes at least that layer from each of its full-length summands.
+
+\begin{lemma}[Uniform-orbit hashing]
+\label{lem:smith-hashing}
+Let $E$ be any fixed nonempty subset of the active space, with $N = |E|$, and let $H_C$ be a full-row-rank $K$-linear parity map for $C = MU$.
+For uniform $e \in E$ independent of $C$ and independent uniform syndrome $z$,
+\begin{equation}
+ \operatorname{TV}((C,H_C(e)),(C,z))
+ \leq \frac{1}{2}\sqrt{\frac{Q^{n'-k}\psi}{N}
+ \sum\limits_{J \subsetneq R'}Q^{\mu(J)}}
+ \leq \frac{1}{2}\sqrt{\frac{Q^{n'-k}\psi}{N}(\nu'-1)Q^{k-\theta}},
+ \label{eq:smith-hashing}
+\end{equation}
+where $\nu'$ is the number of ideals of $R'$.
+\end{lemma}
+
+\begin{proof}
+The group $\operatorname{GL}_s(R')$ acts transitively on vectors with any fixed coordinate-generated ideal $J$.
+In a local factor, write a nonzero vector as a uniformizer power times a vector with a unit coordinate, then use elementary invertible operations to send the latter to the first standard basis vector.
+The product decomposition gives transitivity for every ideal tuple, including zero components.
+Therefore a vector $v$ of content $J$ satisfies
+\[
+ \Pr(v \in MU) = 
+ \frac{|\{x \in M\mid (x_1,\ldots,x_s) = J\}|}
+ {|\{x \in (R')^s\mid (x_1,\ldots,x_s) = J\}|}.
+\]
+For $J = R'$, counting primitive vectors gives
+\[
+ \Pr(v \in MU) = Q^{k-n'}
+ \prod_\alpha
+ \frac{1-Q^{-c_\alpha d_\alpha}}{1-Q^{-sd_\alpha}}
+ \leq Q^{k-n'}.
+\]
+For arbitrary $J$, the numerator is at most $Q^{\mu(J)}$.
+The denominator is $|J|^s$ times a factor $1-Q^{-sd_\alpha}$ for each nonzero local component of $J$.
+Hence
+\[
+ \Pr(v \in MU) \leq \frac{\psi Q^{\mu(J)}}{|J|^s}.
+\]
+For independent $e,e' \in E$, each fixed $e$ has at most $|J|^s$ possible partners with $e-e' \in J^s$.
+The whole-ring stratum contributes at most $Q^{k-n'}$ to the average collision probability, and the proper strata contribute at most $N^{-1}\psi\sum\limits_{J \subsetneq R'}Q^{\mu(J)}$.
+Since $H_C(e) = H_C(e')$ exactly when $e-e' \in C$, the collision-to-variation inequality proves the result.
+\end{proof}
+
+A public basis or auxiliary sampling data independent of the error does not alter this bound.
+Conditional on $C$, a uniform-codeword received-word distribution depends only on $C$, not on its presentation.
+
+\subsection{Conditional entropy for the ambient source}
+
+The inactive coordinates cannot be treated as coordinates of a free ambient module.
+Instead, analyze in coordinates where $P = [I_{n'}\mid0]$ and write the uniform rank-$(n - \ell)$ error matrix as $(E_A\mid E_B)$.
+The second block has $b = n-n'$ columns.
+Assume $\ell \leq n' \leq n \leq m$.
+Its rank-deficiency probability is exactly $\delta_\ell(n,n')$.
+Conditional on full column rank, $E_B$ is uniform among the full-column-rank $m \times b$ matrices.
+
+\begin{lemma}[Conditional rank-sphere fibers]
+\label{lem:mod-fiber}
+For every fixed full-column-rank value $B$ of the inactive block, the active fiber has cardinality
+\begin{equation}
+ N_B = q^{bn'}\left|\mathcal S_{n'-\ell}^{m-b,n'}\right|
+ \geq \kappa_q^{-2}q^{mn'-\ell(m - n)-\ell^2}.
+ \label{eq:mod-fiber}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For counting only, an invertible base-field row operation sends $B$ to $[I_b\mid0]^{\mathsf T}$.
+The first $b$ rows of the active block are arbitrary, and the remaining rows must have rank $n'-\ell$.
+The row operation is not applied to the code or to any oracle query.
+The standard rank-sphere lower bound gives the inequality.
+The count is independent of $B$, which also proves uniformity of the conditional inactive block.
+\end{proof}
+
+For the null word, the inactive rank-deficiency probability is
+\[
+ \delta_{\rm null} = 1-\prod_{j = 0}^{b-1}(1 - q^{j-m})
+ \leq \frac{q^{b-m}}{q-1}.
+\]
+The planted and null inactive blocks have the same conditional distribution when full rank.
+Applying Lemma~\ref{lem:smith-hashing} to each conditional fiber and coupling the inactive blocks gives
+\begin{equation}
+ \operatorname{TV}((G,\mathbf{s}G + e),(G,u))
+ \leq \delta_\ell(n,n')+\delta_{\rm null}
+ +\frac{\kappa_q}{2}\sqrt{\psi(\nu'-1)}\,
+ q^{((\ell-\theta)m-\ell n+\ell^2)/2}.
+ \label{eq:smith-entropy}
+\end{equation}
+Thus the entropy exponent still contains the ambient length $n$.
+If the first two errors sum to at most $\varepsilon/2$, distinguishing advantage at least $\varepsilon$ forces
+\begin{equation}
+ (\ell-\theta)(m - n)
+ \geq \theta n - \ell^2
+ -2\log_q\left(\frac{\kappa_q\sqrt{\psi(\nu'-1)}}{\varepsilon}\right).
+ \label{eq:mod-forced-gap}
+\end{equation}
+
+\begin{theorem}[General base-field-defined module types]
+\label{thm:mod-nonfree}
+Fix $q$ and let the uniform-orbit ensemble above vary with ambient length $n$, with polynomially bounded $m$, subject to
+\[
+ 1 \leq k<\ell<n' \leq n \leq m,\quad
+ k \ell = O(\log(n)),\quad s/\log(n) \longrightarrow \infty.
+\]
+A polynomial-time planted-versus-uniform distinguisher with inverse-polynomial advantage yields polynomial-time relation search and planted-message recovery with inverse-polynomial success.
+Every oracle call retains the original public generator and its module structure.
+This includes unequal annihilator lengths within primary components and repeated-root modules.
+\end{theorem}
+
+\begin{proof}
+We have $p' \leq k$, $\ell = O(\log(n))$, and $k^2 = O(\log(n))$.
+Since $n' \geq s$, the two inactive-tail errors are superpolynomially small.
+Also
+\[
+ \rho'_\ell \leq \frac{p'}{q-1}q^{\ell-s\min_i(d_i)}
+ \leq \frac{p'}{q-1}q^{\ell-s}
+\]
+ is superpolynomially small.
+The factors $\psi$ and $1/\zeta$ tend to one because $Q \geq q^n$.
+Since $\nu' \leq 2^{p'}$ and $\theta \geq 1$, nonnegligible advantage in~\eqref{eq:mod-forced-gap} forces $m - n = \Omega(n/\log(n))$.
+The ambient source-coupling term and $k(\zeta Q)^{-1}\modgauss{\ell}{k}$ are therefore superpolynomially small.
+All weights in the inherited finite budget are polynomial when $k \ell = O(\log(n))$.
+That budget holds eventually, and the earlier finite ensemble-transfer theorem completes the proof.
+\end{proof}
+
+When $h = f$, the index-growth assumption is automatic because $p \leq k$ and $s = n/p$.
+This includes all faithful module types defined over the base field in the original asymptotic regime.
+For $\ell = k+1$ and $m = (k+2)n+1$, the previous null-ball bound also gives the reverse implication from relation search to distinguishing.
+Hence decision, relation search, and planted-message search are equivalent in that family under inverse-polynomial success conventions.
+
+\begin{corollary}[Partial recovery for the same module types]
+\label{cor:smith-partial}
+In the same module-orbit ensemble, replace $k \ell = O(\log(n))$ by $a \ell = O(\log(n))$, where $1 \leq a \leq k < \ell$, retaining the other parameter assumptions.
+A polynomial-time distinguisher with inverse-polynomial advantage yields a polynomial-size list containing a correct block of $a$ independent message equations with inverse-polynomial probability.
+For $a = 1$, this includes full code dimensions $k<\ell = O(\log(n))$.
+The oracle queries retain the original generator.
+\end{corollary}
+
+\begin{proof}
+The new hypothesis still gives $\ell = O(\log(n))$, $k = O(\log(n))$, and $p' \leq k$.
+Thus the inactive projection tails and residue tails remain superpolynomially small.
+Since $1 \leq \theta \leq k < \ell$ and $\log(\nu') = O(\log(n))$, equation~\eqref{eq:mod-forced-gap} still forces $m - n = \Omega(n/\log(n))$.
+The simultaneous full-$k$ image event in Lemma~\ref{lem:smith-restriction} remains overwhelmingly likely, since its final error term is $q^{O((\log(n))^2)-m}$ up to a polynomial factor.
+That event implies independence of every $a$-tuple by extending it to a $k$-tuple in the original $\ell$-space.
+The partial-recovery theorem~\ref{thm:partial-block} now applies, because its weights and inverse Fourier threshold are polynomial under $a \ell = O(\log(n))$.
+The output is a candidate equation list, with the same unproved adaptive composition step as in Section~\ref{sec:partial-recovery}.
+\end{proof}
+
+\paragraph{A large-modulus example.}
+Let $N \to \infty$, choose $s = \lceil(\log_2(N))^2\rceil$, and take $f = X^N-1$, $h = X-1$, and $g = f/h$.
+Then $n = Ns$, $n' = s$, and the active rank may be any $k$ with $k(k+1) = O(\log(n))$.
+Taking $\ell = k+1$ and $m = (k+2)n+1$ permits ambient modulus degree $\Theta(n/(\log(n))^2)$ at active degree one.
+Even $N$ in characteristic two includes nonprojective repeated-root modules.
+The large-modulus examples have a known annihilator and lie in a known proper base-field subspace.
+This increases the ambient modulus degree without establishing a positive-rate or fixed-index reduction.
+
+\subsection{A sharper squarefree finite criterion}
+
+For squarefree $f = \prod_i f_i$, arbitrary ranks $0 \leq t_i \leq s$ admit a sharper geometry bound.
+Let $d_i = \deg(f_i)$ and $k = \sum\limits_i d_i t_i$.
+Use the coefficient-duality map $\tau$ from the Frobenius pairing.
+For a subset $I$ of base-field irreducible factors, let $W_I^*$ be the image under $\tau$ of the CRT support subspace indexed by $I$.
+Put
+\[
+ N_I = \dim_q(W_I^*) = s\sum\limits_{i \in I}d_i,
+ \quad K_I = \sum\limits_{i \in I}d_i t_i.
+\]
+These are witness-column subspaces, not untransformed coefficient-row supports.
+A fixed $c$-space $B$, with $c \leq k$, has a generically injective restriction if and only if
+\begin{equation}
+ \dim_q(B\cap W_I^*) \leq K_I\quad\text{for every }I.
+ \label{eq:mod-hall}
+\end{equation}
+To prove this, split $f$ over an algebraic closure and let $V_j$ be the projected row space of the witness basis at each root.
+The linear Hall--Rado theorem~\cite{Rado42} gives maximum generic restriction rank
+\[
+ \min_J\left(\dim\left(\sum\limits_{j \in J}V_j\right)+\sum\limits_{j\notin J}t_j\right).
+\]
+The minimized submodular function is invariant under base-field Frobenius, and its minimizers are closed under union and intersection.
+The union of the Frobenius translates of a minimizer is therefore an orbit-union minimizer.
+For those unions, its condition descends to~\eqref{eq:mod-hall}.
+A nonzero minor gives failure at most $c/(\zeta Q)$ for the corresponding uniform component-rank ensemble.
+
+Define
+\[
+ H_a = \sum\limits_{I\mid K_I<k}
+ \Pr_{L\leftarrow\operatorname{Gr}_q(n,a)}
+ \bigl(\dim(L\cap W_I^*) \geq K_I+1\bigr).
+\]
+Each summand equals
+\[
+ \frac{1}{\modgauss{n}{a}}
+ \sum\limits_{j = K_I+1}^{\min(a,N_I)}
+ q^{(a-j)(N_I-j)}\modgauss{N_I}{j}\modgauss{n-N_I}{a-j}.
+\]
+Counting contained $d$-spaces also gives
+\[
+ \Pr(\dim(L\cap W_I^*) \geq d)
+ \leq \frac{\modgauss{N_I}{d}\modgauss{a}{d}}{\modgauss{n}{d}}
+ \leq \kappa_q^2q^{-d(n-N_I-a+d)}.
+\]
+The finite transfer theorem consequently applies with
+\[
+ \eta = H_k+\frac{k}{\zeta Q},
+ \quad\beta = H_\ell+\frac{k}{\zeta Q}\modgauss{\ell}{k}.
+\]
+This can improve substantially on requiring every residue projection to be injective.
+The independent-representatives theorem is classical; the explicit source-averaged module application is the point here.
+
+\paragraph{Finite audit.}
+The companion program checks $10{,}691$ projected subspaces and $449{,}264$ generator restrictions, including unequal ranks and a base-field irreducible factor that splits over $K$.
+It enumerates conditional rank-sphere fibers and checks $4{,}352$ heterogeneous pointwise collision laws, including the repeated-root ring with modulus $X^2(X+1)$ and ranks $(1,2)$.
+It also exhausts $3{,}168$ invertible matrices over truncated binary polynomial rings for mixed annihilator profiles $(2,1)$, $(3,1)$, and $(3,2)$, verifying uniform orbit fibers and all $144$ vector-membership probabilities.
+These are finite checks of proof components, not formal verification of the asymptotic theorem or an implementation of the complete reduction.
+
+\section{Verification and remaining questions}
+Four programs accompany this note.
+The stochastic Fourier-sketch program checks $624$ small mean and variance identities by exhaustive enumeration with numerical arithmetic, and runs ten independent-seed binary and ternary stochastic examples.
+The interpolation-optimality program uses exact rational arithmetic for $288$ parameter cases, $3{,}024$ adjacent-term ratios, and $1{,}728$ higher-degree inverse perturbations.
+The partial-interpolation program checks $720$ parameter cases, $2{,}160$ operator-basis identities, $160$ rank-one norm cases, and $800$ hitting-probability identities with exact arithmetic.
+The module program checks finite-field projections, restriction ranks, conditional rank-sphere fibers, and the ideal collision calculations, including repeated-root and unequal-length module examples.
+The included reports record their tested ranges and outcomes.
+These are checks of finite proof components and implementation identities, not formal verification of the full theorems or benchmarks of a complete decoding algorithm.
+
+The most consequential remaining question is full recovery at logarithmic or larger code dimension.
+Section~\ref{sec:partial-recovery} gives a cheaper partial constraint, but adaptively selecting one changes the conditional source law.
+A further theorem must preserve the needed distinguishing advantage after that conditioning, recognize correct partial constraints, or reconstruct the message from candidate blocks without exponential branching.
+The exact norm lower bound in Section~\ref{sec:positive-prefix-weights} shows why longer mixtures of the same masking prefixes alone do not supply that theorem.
+The fixed-index, positive-rate QC/ideal regime remains unresolved.
+The new module claims concern the specified sampling laws and the uniform whole-vector rank-sphere source.
+They do not establish hardness of those laws or automatically extend to correlated block-error sources.
+
+\begin{thebibliography}{9}
+\bibitem{PrevLow}
+Slaughter, F.J.V.:
+Search-to-Decision for Low-Dimensional Extension-Field Rank Codes.
+Research manuscript, 17 December 2026.
+\url{https://github.com/FreemanSlaughter/RankSDP/tree/main/papers/low-dimensional}
+
+\bibitem{PrevQC}
+Slaughter, F.J.V.:
+Search-to-Decision for Low-Dimensional Quasi-Cyclic and Ideal Rank Codes.
+Research manuscript, 17 December 2026.
+\url{https://github.com/FreemanSlaughter/RankSDP/tree/main/papers/qc-ideal}
+
+\bibitem{GL89}
+Goldreich, O., Levin, L.A.:
+A Hard-Core Predicate for All One-Way Functions.
+In: Proceedings of STOC 1989, pp. 25--32 (1989).
+\url{https://doi.org/10.1145/73007.73010}
+
+\bibitem{GLS18}
+Galbraith, S.D., Laity, J., Shani, B.:
+Finding Significant Fourier Coefficients: Clarifications, Simplifications, Applications and Limitations.
+\url{https://arxiv.org/abs/1607.01842}, version 4, 13 December 2018.
+
+\bibitem{Rado42}
+Rado, R.:
+A Theorem on Independence Relations.
+The Quarterly Journal of Mathematics \textbf{os-13}(1), 83--89 (1942).
+\url{https://doi.org/10.1093/qmath/os-13.1.83}
+\end{thebibliography}
+\end{document}

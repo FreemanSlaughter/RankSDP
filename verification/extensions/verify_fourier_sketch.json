@@ -1,0 +1,120 @@
+{
+  "scope": "Finite proof-component checks using floating-point arithmetic, not exact symbolic Fourier computation, a full RSD reduction, or formal proof verification.",
+  "exhaustive_moments_numerical": {
+    "cases": 624,
+    "largest_variance_to_bound_ratio": 1.0000000000000002
+  },
+  "stochastic_examples": [
+    {
+      "prime": 2,
+      "dimension": 4,
+      "threshold": 0.3,
+      "sketch_size": 16384,
+      "profile_queries": 81915,
+      "retained_labels": 2,
+      "candidate_bound": 89,
+      "target_recovered": true,
+      "parseval_mass": 0.4985960181643335
+    },
+    {
+      "prime": 2,
+      "dimension": 4,
+      "threshold": 0.3,
+      "sketch_size": 16384,
+      "profile_queries": 81915,
+      "retained_labels": 2,
+      "candidate_bound": 89,
+      "target_recovered": true,
+      "parseval_mass": 0.5032352563353043
+    },
+    {
+      "prime": 2,
+      "dimension": 4,
+      "threshold": 0.3,
+      "sketch_size": 16384,
+      "profile_queries": 81915,
+      "retained_labels": 2,
+      "candidate_bound": 89,
+      "target_recovered": true,
+      "parseval_mass": 0.5036625545878938
+    },
+    {
+      "prime": 2,
+      "dimension": 4,
+      "threshold": 0.3,
+      "sketch_size": 16384,
+      "profile_queries": 81915,
+      "retained_labels": 2,
+      "candidate_bound": 89,
+      "target_recovered": true,
+      "parseval_mass": 0.5011598076798701
+    },
+    {
+      "prime": 2,
+      "dimension": 4,
+      "threshold": 0.3,
+      "sketch_size": 16384,
+      "profile_queries": 81915,
+      "retained_labels": 2,
+      "candidate_bound": 89,
+      "target_recovered": true,
+      "parseval_mass": 0.49969478509956344
+    },
+    {
+      "prime": 3,
+      "dimension": 3,
+      "threshold": 0.2,
+      "sketch_size": 177147,
+      "profile_queries": 708584,
+      "retained_labels": 3,
+      "candidate_bound": 200,
+      "target_recovered": true,
+      "parseval_mass": 0.49802703997961345
+    },
+    {
+      "prime": 3,
+      "dimension": 3,
+      "threshold": 0.2,
+      "sketch_size": 177147,
+      "profile_queries": 708584,
+      "retained_labels": 3,
+      "candidate_bound": 200,
+      "target_recovered": true,
+      "parseval_mass": 0.5002624968086936
+    },
+    {
+      "prime": 3,
+      "dimension": 3,
+      "threshold": 0.2,
+      "sketch_size": 177147,
+      "profile_queries": 708584,
+      "retained_labels": 3,
+      "candidate_bound": 200,
+      "target_recovered": true,
+      "parseval_mass": 0.4988060628139897
+    },
+    {
+      "prime": 3,
+      "dimension": 3,
+      "threshold": 0.2,
+      "sketch_size": 177147,
+      "profile_queries": 708584,
+      "retained_labels": 3,
+      "candidate_bound": 200,
+      "target_recovered": true,
+      "parseval_mass": 0.5007479748069281
+    },
+    {
+      "prime": 3,
+      "dimension": 3,
+      "threshold": 0.2,
+      "sketch_size": 177147,
+      "profile_queries": 708584,
+      "retained_labels": 3,
+      "candidate_bound": 200,
+      "target_recovered": true,
+      "parseval_mass": 0.5012390978981652
+    }
+  ],
+  "all_checks_passed": true
+}

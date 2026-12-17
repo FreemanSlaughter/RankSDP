@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compile the two standalone manuscripts without overwriting their saved PDFs."""
+"""Compile the standalone manuscripts without overwriting their saved PDFs."""
 from __future__ import annotations
 
 import argparse
@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PAPERS = {
     "low-dimensional": "RSD_Low_Dimensional_Search_to_Decision",
     "qc-ideal": "RSD_QC_Ideal_Search_to_Decision",
+    "extensions": "RSD_Extensions_and_Cost_Improvements",
 }
 
 
