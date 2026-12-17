@@ -18,7 +18,7 @@ The two papers are kept separate: the first develops the Fourier and interpolati
 This paper gives a source-averaged reduction for uniformly random full-row-rank generators over an extension field.
 Every oracle query retains the original public generator.
 The proof combines a full-rank Fourier projection, hidden error-support labels, and an exact finite interpolation inverse for the label-codimension chain.
-Its losses are $q^{O(k\ell)}\mathttt{poly}(m,n,1/\varepsilon)$, where $\varepsilon$ is the distinguishing advantage.
+Its losses are $q^{O(k\ell)}\text{poly}(m,n,1/\varepsilon)$, where $\varepsilon$ is the distinguishing advantage.
 
 The polynomial regime includes every fixed code dimension at logarithmic rank deficit, and growing dimensions $k=O(\sqrt{\log(n)})$ when $\ell=k+1$.
 A finite theorem also applies to every fixed MRD generator, including Gabidulin generators, under an explicit sufficient extension gap.
